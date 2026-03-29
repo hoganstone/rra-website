@@ -80,6 +80,14 @@
           <span>實際成效</span>
         </NuxtLink>
         <NuxtLink
+          to="/admin/action"
+          class="admin-sidebar-link"
+          :class="{ active: route.path === '/admin/action' }"
+        >
+          <Layers class="w-5 h-5" />
+          <span>行動方案</span>
+        </NuxtLink>
+        <NuxtLink
           to="/admin/settings"
           class="admin-sidebar-link"
           :class="{ active: route.path === '/admin/settings' }"
@@ -161,6 +169,7 @@ import {
   Grid3x3,
   LayoutGrid,
   BarChart2,
+  Layers,
   Globe,
   ExternalLink,
   LogOut,
@@ -186,6 +195,7 @@ const pageTitles: Record<string, string> = {
   '/admin/pillars': '核心領域管理',
   '/admin/sdg': 'SDGs 設定',
   '/admin/impact': '實際成效管理',
+  '/admin/action': '行動方案管理',
   '/admin/settings': '系統設定',
 }
 
