@@ -1,0 +1,214 @@
+{
+  "nav": {
+    "home": "首頁",
+    "about": "關於我們",
+    "pillars": "核心領域",
+    "impact": "影響力",
+    "action": "行動方案",
+    "join": "加入我們"
+  },
+  "hero": {
+    "badge": "建構循環經濟新未來",
+    "title1": "資源再生",
+    "title2": "永續地球",
+    "desc": "整合企業社會責任(CSR)、環境社會治理(ESG)與循環經濟策略，推動產業減碳轉型，共創零廢棄的綠色未來。",
+    "cta_explore": "探索解決方案",
+    "cta_learn": "了解更多",
+    "stat_companies": "合作企業",
+    "stat_carbon": "萬噸碳減排",
+    "stat_projects": "循環項目",
+    "stat_events": "倡議活動"
+  },
+  "about": {
+    "badge": "關於協會",
+    "title1": "連結產業與環境的",
+    "title2": "永續橋樑",
+    "desc1": "資源再生協會(RRA)成立於2015年，是亞太地區領先的永續發展非營利組織。我們致力於推動企業落實CSR與ESG策略，透過技術創新與產業合作，建立完整的循環經濟生態系。",
+    "desc2": "我們相信，透過資源的高效再利用與產業鏈的協同合作，能夠在經濟發展與環境保護之間找到最佳平衡點，為下一代創造更美好的生活環境。",
+    "cert1": "ISO 14001認證",
+    "cert2": "聯合國夥伴關係",
+    "cert3": "GRI 準則",
+    "award_title": "年度最佳",
+    "award_sub": "永續組織獎",
+    "sdg_title": "SDGs 對齊",
+    "timeline": {
+      "2015": "協會成立，設立三大推動小組",
+      "2018": "獲得聯合國永續發展夥伴認證",
+      "2021": "啟動淨零碳排路徑圖計畫",
+      "2024": "完成500家企業ESG輔導里程碑"
+    }
+  },
+  "pillars": {
+    "badge": "核心服務",
+    "title": "四大核心領域",
+    "desc": "整合永續發展、企業責任、環境治理與循環經濟，提供全方位的綠色解決方案",
+    "sustainability": {
+      "title": "永續發展",
+      "desc": "推動SDGs目標實踐，建立長期環境友善的商業模式與生活型態。",
+      "items": ["綠色供應鏈管理", "生態城市規劃", "永續教育推廣"]
+    },
+    "csr": {
+      "title": "企業社會責任",
+      "desc": "協助企業建立CSR策略，平衡獲利與社會影響力，創造共享價值。",
+      "items": ["利害關係人溝通", "社會影響力評估", "志工服務體系"]
+    },
+    "esg": {
+      "title": "ESG治理",
+      "desc": "提供專業ESG評估與諮詢，協助企業接軌國際永續標準與投資趨勢。",
+      "items": ["ESG報告撰寫", "永續評級優化", "風險管理架構"]
+    },
+    "circular": {
+      "title": "循環利用",
+      "desc": "打造零廢棄產業鏈，從設計源頭到終端處理，實現資源全循環。",
+      "items": ["廢棄物資源化", "再製造技術", "共享經濟平台"]
+    },
+    "sdg_title": "對齊聯合國永續發展目標 (SDGs)",
+    "sdg_desc": "我們的工作對應 17 項 SDGs 中的 8 項核心目標"
+  },
+  "carbon": {
+    "badge": "減碳行動",
+    "title1": "淨零排放",
+    "title2": "從現在開始",
+    "desc": "我們協助企業制定科學基礎減量目標(SBTi)，透過碳盤查、能源轉型與碳權交易，邁向2050淨零目標。",
+    "calc_title": "碳足跡試算器",
+    "employees_label": "企業規模（員工數）",
+    "employees_unit": "人",
+    "industry_label": "產業別",
+    "industries": {
+      "manufacturing": "製造業",
+      "service": "服務業",
+      "retail": "零售業",
+      "logistics": "物流業",
+      "tech": "科技業",
+      "finance": "金融業"
+    },
+    "result_label": "預估年減碳潛力",
+    "result_unit": "噸CO₂e",
+    "trees_label": "相當於種植",
+    "trees_unit": "棵樹",
+    "cost_label": "預估節省成本",
+    "carbon_fee_label": "碳費減少",
+    "cta": "取得完整碳盤查報告",
+    "renewable": "再生能源轉換",
+    "companies": "輔導企業",
+    "avg_reduction": "平均減碳率",
+    "carbon_trade": "碳權交易額",
+    "timeline_title": "淨零路徑時程",
+    "timeline": {
+      "2025": "碳盤查完成",
+      "2030": "減碳50%",
+      "2040": "深度脫碳",
+      "2050": "淨零達成"
+    }
+  },
+  "impact": {
+    "badge": "實際成效",
+    "title": "我們的影響力",
+    "desc": "數據見證改變，行動創造未來",
+    "ocean": "海洋塑膠清除",
+    "trees": "累計植樹",
+    "recycle": "資源回收率",
+    "carbon": "碳排減少",
+    "project1": { "cat": "海洋保育", "title": "淨海行動", "desc": "清除海洋塑膠廢棄物超過50噸，保護珊瑚礁生態系統" },
+    "project2": { "cat": "森林復育", "title": "城市綠化", "desc": "植樹10萬棵，在15個城市建立都市森林公園網絡" },
+    "project3": { "cat": "資源循環", "title": "零廢棄城市", "desc": "建立完整回收體系，資源回收率達85%，成為亞洲標竿" },
+    "partners_title": "合作夥伴",
+    "partners_desc": "攜手共創永續生態系"
+  },
+  "action": {
+    "badge": "加入我們",
+    "title": "選擇您的方案",
+    "desc": "無論您是企業、政府或個人，都能成為改變的力量",
+    "enterprise": {
+      "title": "企業會員",
+      "subtitle": "適合中大型企業 ESG 轉型",
+      "price": "洽詢報價",
+      "features": ["ESG策略諮詢與輔導", "碳盤查與減量規劃", "供應鏈永續管理", "年度永續報告審查", "專屬顧問服務"],
+      "cta": "了解企業方案"
+    },
+    "individual": {
+      "title": "個人會員",
+      "subtitle": "關心環境的每一個人",
+      "price": "NT$500",
+      "price_unit": "/ 年",
+      "features": ["永續生活工作坊", "志工活動優先參與", "環保商品折扣", "專屬會員活動", "電子報訂閱"],
+      "cta": "立即加入",
+      "popular": "最受歡迎"
+    },
+    "government": {
+      "title": "政府機構",
+      "subtitle": "公部門永續政策夥伴",
+      "price": "策略合作",
+      "features": ["政策研究與建議", "永續城市規劃", "國際合作交流", "教育訓練課程", "跨部門協作"],
+      "cta": "聯繫洽談"
+    },
+    "modal": {
+      "title": "加入",
+      "name_label": "姓名 / 組織名稱",
+      "name_placeholder": "請輸入姓名",
+      "email_label": "電子郵件",
+      "phone_label": "聯絡電話",
+      "submit": "確認申請",
+      "submitting": "送出中...",
+      "success": "申請已送出！我們將在 2 個工作天內與您聯繫。"
+    }
+  },
+  "contact": {
+    "badge": "聯繫我們",
+    "title": "隨時為您服務",
+    "desc": "無論您有任何關於永續發展、CSR、ESG或循環經濟的問題，我們的專業團隊隨時為您服務。",
+    "address_label": "地址",
+    "address_line1": "台北市信義區松高路1號",
+    "address_line2": "綠色永續大樓 12樓",
+    "phone_label": "電話",
+    "email_label": "電子郵件",
+    "hours_title": "服務時間",
+    "hours_weekday": "週一至週五",
+    "hours_saturday": "週六",
+    "hours_holiday": "週日 / 國定假日",
+    "hours_closed": "休息",
+    "form_title": "傳送訊息",
+    "name_label": "姓名 *",
+    "name_placeholder": "您的姓名",
+    "email_form_label": "電子郵件 *",
+    "org_label": "組織類型",
+    "org_options": {
+      "default": "請選擇",
+      "enterprise": "企業",
+      "government": "政府機構",
+      "npo": "非營利組織",
+      "individual": "個人",
+      "academic": "學術機構"
+    },
+    "topics": ["永續發展", "CSR", "ESG", "循環經濟", "減碳行動", "加入會員", "其他"],
+    "message_label": "訊息內容 *",
+    "message_placeholder": "請描述您的需求或問題...",
+    "submit": "送出訊息",
+    "submitting": "送出中...",
+    "success": "感謝您的留言！我們將在 2 個工作天內與您聯繫。"
+  },
+  "footer": {
+    "desc": "致力於推動循環經濟與永續發展，連結產業、政府與民間力量，共同打造淨零碳排的綠色未來。",
+    "cert": "ISO 14001 認證機構",
+    "quick_title": "快速連結",
+    "quick_links": {
+      "about": "關於我們",
+      "pillars": "核心領域",
+      "impact": "影響力報告",
+      "action": "加入會員",
+      "contact": "聯繫我們"
+    },
+    "resources_title": "資源下載",
+    "resources": ["ESG工具包", "碳盤查指南", "年度永續報告", "循環經濟白皮書", "活動行事曆"],
+    "newsletter_title": "訂閱電子報",
+    "newsletter_desc": "每週接收最新永續發展資訊與活動通知",
+    "newsletter_placeholder": "your@email.com",
+    "newsletter_btn": "訂閱",
+    "newsletter_success": "訂閱成功！",
+    "admin": "後台管理",
+    "privacy": "隱私政策",
+    "terms": "使用條款",
+    "cookies": "Cookie設定",
+    "copyright": "資源再生協會 Resource Regeneration Association. All rights reserved."
+  }
+}

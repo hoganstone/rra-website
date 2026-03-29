@@ -1,0 +1,214 @@
+{
+  "nav": {
+    "home": "Home",
+    "about": "About Us",
+    "pillars": "Core Areas",
+    "impact": "Impact",
+    "action": "Take Action",
+    "join": "Join Us"
+  },
+  "hero": {
+    "badge": "Building a Circular Economy Future",
+    "title1": "Resource Regeneration",
+    "title2": "Sustainable Earth",
+    "desc": "Integrating Corporate Social Responsibility (CSR), Environmental Social Governance (ESG) and circular economy strategies to drive industrial decarbonization and create a zero-waste green future.",
+    "cta_explore": "Explore Solutions",
+    "cta_learn": "Learn More",
+    "stat_companies": "Partner Companies",
+    "stat_carbon": "10K Tons CO₂ Reduced",
+    "stat_projects": "Circular Projects",
+    "stat_events": "Advocacy Events"
+  },
+  "about": {
+    "badge": "About Us",
+    "title1": "The Sustainable Bridge Between",
+    "title2": "Industry & Environment",
+    "desc1": "Resource Regeneration Association (RRA), founded in 2015, is a leading non-profit organization for sustainable development in Asia-Pacific. We are committed to helping enterprises implement CSR and ESG strategies, building a complete circular economy ecosystem through technological innovation and industry collaboration.",
+    "desc2": "We believe that through efficient resource reuse and industrial chain collaboration, we can find the optimal balance between economic development and environmental protection, creating a better living environment for the next generation.",
+    "cert1": "ISO 14001 Certified",
+    "cert2": "UN Partnership",
+    "cert3": "GRI Standards",
+    "award_title": "Best Annual",
+    "award_sub": "Sustainability Org Award",
+    "sdg_title": "SDGs Aligned",
+    "timeline": {
+      "2015": "Association founded with three working groups",
+      "2018": "Received UN Sustainable Development Partnership certification",
+      "2021": "Launched Net Zero Carbon Roadmap initiative",
+      "2024": "Reached milestone of 500 enterprises ESG consulting"
+    }
+  },
+  "pillars": {
+    "badge": "Core Services",
+    "title": "Four Core Areas",
+    "desc": "Integrating sustainability, corporate responsibility, environmental governance and circular economy to provide comprehensive green solutions",
+    "sustainability": {
+      "title": "Sustainability",
+      "desc": "Advancing SDGs implementation and building long-term environmentally friendly business models and lifestyles.",
+      "items": ["Green Supply Chain Management", "Eco-City Planning", "Sustainability Education"]
+    },
+    "csr": {
+      "title": "Corporate Social Responsibility",
+      "desc": "Helping enterprises build CSR strategies, balancing profit and social impact to create shared value.",
+      "items": ["Stakeholder Engagement", "Social Impact Assessment", "Volunteer Service System"]
+    },
+    "esg": {
+      "title": "ESG Governance",
+      "desc": "Providing professional ESG assessment and consulting to align enterprises with international sustainability standards.",
+      "items": ["ESG Report Writing", "Sustainability Rating Optimization", "Risk Management Framework"]
+    },
+    "circular": {
+      "title": "Circular Economy",
+      "desc": "Building zero-waste industrial chains from design to end-of-life processing for complete resource circularity.",
+      "items": ["Waste Resourceization", "Remanufacturing Technology", "Sharing Economy Platform"]
+    },
+    "sdg_title": "Aligned with UN Sustainable Development Goals (SDGs)",
+    "sdg_desc": "Our work addresses 8 of the 17 core SDGs"
+  },
+  "carbon": {
+    "badge": "Carbon Action",
+    "title1": "Net Zero Emissions",
+    "title2": "Starting Now",
+    "desc": "We help enterprises set Science Based Targets (SBTi), achieving the 2050 net zero goal through carbon inventories, energy transition and carbon trading.",
+    "calc_title": "Carbon Footprint Calculator",
+    "employees_label": "Company Size (Number of Employees)",
+    "employees_unit": "employees",
+    "industry_label": "Industry",
+    "industries": {
+      "manufacturing": "Manufacturing",
+      "service": "Service",
+      "retail": "Retail",
+      "logistics": "Logistics",
+      "tech": "Technology",
+      "finance": "Finance"
+    },
+    "result_label": "Estimated Annual Carbon Reduction Potential",
+    "result_unit": "tons CO₂e",
+    "trees_label": "Equivalent to planting",
+    "trees_unit": "trees",
+    "cost_label": "Estimated Cost Savings",
+    "carbon_fee_label": "Carbon Fee Reduction",
+    "cta": "Get Full Carbon Inventory Report",
+    "renewable": "Renewable Energy Conversion",
+    "companies": "Enterprises Guided",
+    "avg_reduction": "Average Carbon Reduction",
+    "carbon_trade": "Carbon Credit Trading",
+    "timeline_title": "Net Zero Pathway Timeline",
+    "timeline": {
+      "2025": "Carbon Inventory Complete",
+      "2030": "50% Carbon Reduction",
+      "2040": "Deep Decarbonization",
+      "2050": "Net Zero Achieved"
+    }
+  },
+  "impact": {
+    "badge": "Real Results",
+    "title": "Our Impact",
+    "desc": "Data proves change, action creates the future",
+    "ocean": "Ocean Plastic Removed",
+    "trees": "Trees Planted",
+    "recycle": "Recycling Rate",
+    "carbon": "Carbon Emissions Reduced",
+    "project1": { "cat": "Ocean Conservation", "title": "Clean Ocean Action", "desc": "Removed over 50 tons of ocean plastic waste, protecting coral reef ecosystems" },
+    "project2": { "cat": "Forest Restoration", "title": "Urban Greening", "desc": "Planted 100,000 trees, establishing urban forest park networks in 15 cities" },
+    "project3": { "cat": "Resource Circulation", "title": "Zero Waste City", "desc": "Established complete recycling systems with 85% resource recovery rate, becoming an Asian benchmark" },
+    "partners_title": "Partners",
+    "partners_desc": "Together building a sustainable ecosystem"
+  },
+  "action": {
+    "badge": "Join Us",
+    "title": "Choose Your Plan",
+    "desc": "Whether you are an enterprise, government or individual, you can be a force for change",
+    "enterprise": {
+      "title": "Enterprise Member",
+      "subtitle": "For medium and large enterprises ESG transformation",
+      "price": "Contact for Quote",
+      "features": ["ESG Strategy Consulting", "Carbon Inventory & Reduction Planning", "Supply Chain Sustainability", "Annual Sustainability Report Review", "Dedicated Advisor Service"],
+      "cta": "Learn Enterprise Plan"
+    },
+    "individual": {
+      "title": "Individual Member",
+      "subtitle": "For everyone who cares about the environment",
+      "price": "NT$500",
+      "price_unit": "/ year",
+      "features": ["Sustainable Living Workshops", "Priority Volunteer Activities", "Eco-Product Discounts", "Exclusive Member Events", "Newsletter Subscription"],
+      "cta": "Join Now",
+      "popular": "Most Popular"
+    },
+    "government": {
+      "title": "Government Agency",
+      "subtitle": "Public sector sustainability policy partner",
+      "price": "Strategic Partnership",
+      "features": ["Policy Research & Recommendations", "Sustainable City Planning", "International Collaboration", "Training Courses", "Cross-Department Collaboration"],
+      "cta": "Contact Us"
+    },
+    "modal": {
+      "title": "Join",
+      "name_label": "Name / Organization",
+      "name_placeholder": "Enter your name",
+      "email_label": "Email Address",
+      "phone_label": "Phone Number",
+      "submit": "Confirm Application",
+      "submitting": "Submitting...",
+      "success": "Application submitted! We will contact you within 2 business days."
+    }
+  },
+  "contact": {
+    "badge": "Contact Us",
+    "title": "Always Here for You",
+    "desc": "Whether you have questions about sustainability, CSR, ESG or circular economy, our professional team is always ready to serve you.",
+    "address_label": "Address",
+    "address_line1": "No. 1, Songgao Rd., Xinyi Dist.",
+    "address_line2": "Green Sustainability Building, 12F, Taipei",
+    "phone_label": "Phone",
+    "email_label": "Email",
+    "hours_title": "Service Hours",
+    "hours_weekday": "Monday to Friday",
+    "hours_saturday": "Saturday",
+    "hours_holiday": "Sunday / Public Holiday",
+    "hours_closed": "Closed",
+    "form_title": "Send a Message",
+    "name_label": "Name *",
+    "name_placeholder": "Your name",
+    "email_form_label": "Email *",
+    "org_label": "Organization Type",
+    "org_options": {
+      "default": "Please select",
+      "enterprise": "Enterprise",
+      "government": "Government Agency",
+      "npo": "Non-profit Organization",
+      "individual": "Individual",
+      "academic": "Academic Institution"
+    },
+    "topics": ["Sustainability", "CSR", "ESG", "Circular Economy", "Carbon Reduction", "Membership", "Other"],
+    "message_label": "Message *",
+    "message_placeholder": "Please describe your needs or questions...",
+    "submit": "Send Message",
+    "submitting": "Sending...",
+    "success": "Thank you for your message! We will contact you within 2 business days."
+  },
+  "footer": {
+    "desc": "Dedicated to promoting circular economy and sustainable development, connecting industry, government and civil society to build a net-zero carbon green future.",
+    "cert": "ISO 14001 Certified Organization",
+    "quick_title": "Quick Links",
+    "quick_links": {
+      "about": "About Us",
+      "pillars": "Core Areas",
+      "impact": "Impact Report",
+      "action": "Join Members",
+      "contact": "Contact Us"
+    },
+    "resources_title": "Resources",
+    "resources": ["ESG Toolkit", "Carbon Inventory Guide", "Annual Sustainability Report", "Circular Economy White Paper", "Events Calendar"],
+    "newsletter_title": "Subscribe Newsletter",
+    "newsletter_desc": "Receive weekly sustainability news and event notifications",
+    "newsletter_placeholder": "your@email.com",
+    "newsletter_btn": "Subscribe",
+    "newsletter_success": "Subscribed successfully!",
+    "admin": "Admin Panel",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Use",
+    "cookies": "Cookie Settings",
+    "copyright": "Resource Regeneration Association. All rights reserved."
+  }
+}
