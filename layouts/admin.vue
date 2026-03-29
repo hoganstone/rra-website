@@ -110,7 +110,7 @@
 import {
   Recycle, LayoutDashboard, Mail, Users, FileText, Settings,
   Grid3x3, LayoutGrid, BarChart2, Layers, Globe, ExternalLink,
-  LogOut, Menu, UserCog, Eye,
+  LogOut, Menu, UserCog, Eye, Info,
 } from 'lucide-vue-next'
 import { useAdminPermission, type Feature } from '~/composables/useAdminPermission'
 
@@ -136,6 +136,7 @@ const roleLabel = computed(() => ROLE_LABELS[currentRole.value] ?? '管理者')
 const roleStyle = computed(() => ROLE_STYLES[currentRole.value] ?? ROLE_STYLES.admin)
 
 const navItems = computed(() => [
+  { to: '/admin/about',    label: '關於協會', icon: Info,        feature: 'settings' as Feature, badge: 0 },
   { to: '/admin/contacts', label: '聯絡表單', icon: Mail,        feature: 'contacts' as Feature, badge: pendingContacts.value },
   { to: '/admin/members',  label: '會員管理', icon: Users,       feature: 'members'  as Feature, badge: 0 },
   { to: '/admin/articles', label: '文章管理', icon: FileText,    feature: 'articles' as Feature, badge: 0 },
@@ -172,6 +173,7 @@ const pageTitles: Record<string, string> = {
   '/admin/articles':  '文章管理',
   '/admin/pillars':   '核心領域管理',
   '/admin/sdg':       'SDGs 設定',
+  '/admin/about':     '關於協會管理',
   '/admin/impact':    '實際成效管理',
   '/admin/action':    '行動方案管理',
   '/admin/settings':  '系統設定',
