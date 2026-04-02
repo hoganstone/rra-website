@@ -1,0 +1,28 @@
+User-agent: *
+
+# 允許爬取前台所有頁面
+Allow: /
+
+# 禁止爬取後台管理系統
+Disallow: /admin/
+Disallow: /admin/login
+Disallow: /admin/contacts
+Disallow: /admin/members
+Disallow: /admin/articles
+Disallow: /admin/pillars
+Disallow: /admin/sdg
+Disallow: /admin/impact
+Disallow: /admin/action
+Disallow: /admin/settings
+Disallow: /admin/accounts
+Disallow: /admin/about
+
+# 禁止爬取 API 端點
+Disallow: /api/admin/
+Disallow: /api/debug
+
+# 禁止爬取測試頁面
+Disallow: /test-auth
+
+# Sitemap
+Sitemap: https://rra-website.vercel.app/sitemap.xml

@@ -1,0 +1,1028 @@
+openapi: 3.0.3
+info:
+  title: RRA 資源再生協會 API
+  description: |
+    RRA 網站後端 API 文件。框架：Nuxt 3 / Nitro；資料庫：Supabase (PostgreSQL)。
+
+    ## 認證機制
+
+    後台 API（`/api/admin/stats`、`/api/admin/contacts`、`/api/admin/members`）使用 **Supabase JWT Bearer Token** 驗證。
+
+    ```http
+    Authorization: Bearer <access_token>
+    ```
+
+    其餘後台端點靠前端路由中介層（`middleware/admin.ts`）保護，僅登入者可呼叫。
+  version: "1.0"
+  contact:
+    name: RRA 資源再生協會
+    url: https://rra-website.vercel.app
+
+servers:
+  - url: https://rra-website.vercel.app
+    description: Production
+  - url: http://localhost:3000
+    description: 本地開發
+
+tags:
+  - name: 公開 API
+    description: 前台頁面使用，無需認證
+  - name: 後台 — 聯絡 & 會員
+    description: 需要 Bearer Token（🔒）
+  - name: 後台 — 文章管理
+    description: 靠路由中介層保護
+  - name: 後台 — 使用者管理
+    description: 靠路由中介層保護
+  - name: 後台 — 網站設定
+    description: 靠路由中介層保護
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    ErrorResponse:
+      type: object
+      properties:
+        statusCode:
+          type: integer
+          example: 400
+        statusMessage:
+          type: string
+          example: Bad Request
+        message:
+          type: string
+          example: 請填寫必填欄位
+
+    Article:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        excerpt:
+          type: string
+        content:
+          type: string
+        cover_url:
+          type: string
+          format: uri
+        tags:
+          type: array
+          items:
+            type: string
+        published:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    ContactRecord:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        org_type:
+          type: string
+          enum: [enterprise, government, npo, individual, academic]
+        topic:
+          type: string
+        message:
+          type: string
+        status:
+          type: string
+          enum: [pending, replied]
+        created_at:
+          type: string
+          format: date-time
+
+    MemberRecord:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        phone:
+          type: string
+        member_type:
+          type: string
+          enum: [企業會員, 個人會員, 政府機構]
+        status:
+          type: string
+          example: active
+        created_at:
+          type: string
+          format: date-time
+
+    AdminUser:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        role:
+          type: string
+          enum: [admin, editor, viewer]
+        last_sign_in_at:
+          type: string
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+
+    PaginatedContacts:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ContactRecord'
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+        totalPages:
+          type: integer
+
+    PaginatedMembers:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/MemberRecord'
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+        totalPages:
+          type: integer
+
+    SdgBlock:
+      type: object
+      properties:
+        no:
+          type: integer
+          minimum: 1
+          maximum: 17
+        color:
+          type: string
+          example: "#FCC30B"
+
+    OkResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+          example: true
+
+paths:
+  # ─── 公開 API ────────────────────────────────────────────────
+
+  /api/contact:
+    post:
+      tags: [公開 API]
+      summary: 提交聯絡表單
+      description: 資料儲存至 `contacts` 資料表，初始狀態為 `pending`。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, message]
+              properties:
+                name:
+                  type: string
+                  example: 王大明
+                email:
+                  type: string
+                  format: email
+                  example: wang@example.com
+                orgType:
+                  type: string
+                  enum: [enterprise, government, npo, individual, academic]
+                  example: enterprise
+                topic:
+                  type: string
+                  example: ESG 輔導
+                message:
+                  type: string
+                  example: 您好，想了解 ESG 報告書編製服務...
+      responses:
+        "200":
+          description: 成功送出
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 訊息已成功送出
+        "400":
+          description: 驗證失敗
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "500":
+          description: 伺服器錯誤
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/join:
+    post:
+      tags: [公開 API]
+      summary: 申請加入會員
+      description: 新增記錄至 `members` 資料表，初始狀態為 `active`。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email]
+              properties:
+                name:
+                  type: string
+                  example: 李小花
+                email:
+                  type: string
+                  format: email
+                  example: lee@example.com
+                phone:
+                  type: string
+                  example: "0912-345-678"
+                memberType:
+                  type: string
+                  enum: [企業會員, 個人會員, 政府機構]
+                  default: 個人會員
+      responses:
+        "200":
+          description: 申請成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: 申請已成功送出，我們將盡快與您聯繫
+        "400":
+          description: 驗證失敗
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "409":
+          description: Email 已存在
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "500":
+          description: 伺服器錯誤
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/articles:
+    get:
+      tags: [公開 API]
+      summary: 取得最新發布文章
+      description: 最多回傳 9 筆已發布文章（`published = true`），依建立時間降序排列。
+      responses:
+        "200":
+          description: 文章列表
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Article'
+
+  /api/about-content:
+    get:
+      tags: [公開 API]
+      summary: 取得「關於協會」多語系內容
+      description: 資料來自 `site_settings`（`key = 'about_content'`）。若無設定回傳 `null`。
+      responses:
+        "200":
+          description: 多語系內容物件或 null
+          content:
+            application/json:
+              schema:
+                nullable: true
+                type: object
+                description: 以語系代碼（zh-TW / en / ja）為 key 的多語系內容
+
+  /api/pillars-content:
+    get:
+      tags: [公開 API]
+      summary: 取得「四大核心領域」多語系內容
+      description: 資料來自 `site_settings`（`key = 'pillars_content'`）。
+      responses:
+        "200":
+          description: 多語系內容物件或 null
+          content:
+            application/json:
+              schema:
+                nullable: true
+                type: object
+
+  /api/sdg-settings:
+    get:
+      tags: [公開 API]
+      summary: 取得 SDG 方塊設定
+      description: 資料來自 `site_settings`（`key = 'sdg_blocks'`）。若無設定回傳預設 8 個方塊。
+      responses:
+        "200":
+          description: SDG 方塊陣列
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SdgBlock'
+                example:
+                  - { no: 7,  color: "#FCC30B" }
+                  - { no: 11, color: "#F99D26" }
+                  - { no: 13, color: "#3F7E44" }
+
+  /api/impact-content:
+    get:
+      tags: [公開 API]
+      summary: 取得「實際成效」多語系內容
+      description: 資料來自 `site_settings`（`key = 'impact_content'`）。
+      responses:
+        "200":
+          description: 多語系內容物件或 null
+          content:
+            application/json:
+              schema:
+                nullable: true
+                type: object
+
+  /api/action-content:
+    get:
+      tags: [公開 API]
+      summary: 取得「行動方案」多語系內容
+      description: 資料來自 `site_settings`（`key = 'action_content'`）。
+      responses:
+        "200":
+          description: 多語系內容物件或 null
+          content:
+            application/json:
+              schema:
+                nullable: true
+                type: object
+
+  /api/debug:
+    get:
+      tags: [公開 API]
+      summary: 檢查環境變數設定狀態
+      description: "**僅限開發環境**。每個欄位值為 `SET` 或 `MISSING`，不洩漏實際機密值。"
+      responses:
+        "200":
+          description: 環境變數狀態
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties:
+                  type: string
+                  enum: [SET, MISSING]
+                example:
+                  SUPABASE_URL: SET
+                  SUPABASE_KEY: MISSING
+                  NUXT_SUPABASE_SERVICE_KEY: SET
+
+  # ─── 後台 API — 聯絡 & 會員（需 Bearer Token） ─────────────────
+
+  /api/admin/stats:
+    get:
+      tags: [後台 — 聯絡 & 會員]
+      summary: 取得儀表板統計數字 🔒
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: 統計數字
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  totalMembers:
+                    type: integer
+                    example: 125
+                  totalContacts:
+                    type: integer
+                    example: 87
+                  pendingContacts:
+                    type: integer
+                    example: 12
+                  monthlyMembers:
+                    type: integer
+                    example: 8
+        "401":
+          description: 未授權
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/admin/contacts:
+    get:
+      tags: [後台 — 聯絡 & 會員]
+      summary: 取得聯絡表單列表 🔒
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+          description: 頁碼（從 1 開始）
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+          description: 每頁筆數
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [pending, replied]
+          description: 篩選狀態（省略時回傳全部）
+      responses:
+        "200":
+          description: 分頁聯絡表單
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedContacts'
+        "401":
+          description: 未授權
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/admin/members:
+    get:
+      tags: [後台 — 聯絡 & 會員]
+      summary: 取得會員列表 🔒
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: member_type
+          in: query
+          schema:
+            type: string
+            enum: [企業會員, 個人會員, 政府機構]
+          description: 篩選類型
+      responses:
+        "200":
+          description: 分頁會員列表
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedMembers'
+        "401":
+          description: 未授權
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  # ─── 後台 API — 文章管理 ────────────────────────────────────────
+
+  /api/admin/articles-list:
+    get:
+      tags: [後台 — 文章管理]
+      summary: 取得所有文章（含草稿）
+      description: 依建立時間降序排列，無分頁。與公開 `/api/articles` 不同，包含 `published = false` 的草稿。
+      responses:
+        "200":
+          description: 文章陣列
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Article'
+
+  /api/admin/articles:
+    post:
+      tags: [後台 — 文章管理]
+      summary: 新增文章
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, content]
+              properties:
+                title:
+                  type: string
+                  example: 2025年企業ESG報告趨勢
+                excerpt:
+                  type: string
+                content:
+                  type: string
+                cover_url:
+                  type: string
+                  format: uri
+                tags:
+                  type: array
+                  items:
+                    type: string
+                  example: [ESG, 永續]
+                published:
+                  type: boolean
+                  default: false
+      responses:
+        "200":
+          description: 新增成功，回傳完整文章物件
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Article'
+        "500":
+          description: 伺服器錯誤
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/admin/articles/{id}:
+    put:
+      tags: [後台 — 文章管理]
+      summary: 更新文章
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: 文章 UUID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              description: 僅傳入需要更新的欄位
+              properties:
+                title:
+                  type: string
+                excerpt:
+                  type: string
+                content:
+                  type: string
+                cover_url:
+                  type: string
+                  format: uri
+                tags:
+                  type: array
+                  items:
+                    type: string
+                published:
+                  type: boolean
+              example:
+                published: true
+      responses:
+        "200":
+          description: 更新後的完整文章
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Article'
+        "400":
+          description: id 缺少
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "500":
+          description: 伺服器錯誤
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      tags: [後台 — 文章管理]
+      summary: 刪除文章
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: 刪除成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkResponse'
+        "400":
+          description: id 缺少
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "500":
+          description: 伺服器錯誤
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/admin/seed-articles:
+    post:
+      tags: [後台 — 文章管理]
+      summary: 植入範例文章（初始化用）
+      description: "一次植入 5 篇範例文章。**重複執行會新增重複資料，正式上線後請勿呼叫。**"
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    example: true
+                  inserted:
+                    type: integer
+                    example: 5
+
+  # ─── 後台 API — 使用者管理 ──────────────────────────────────────
+
+  /api/admin/users-list:
+    get:
+      tags: [後台 — 使用者管理]
+      summary: 取得管理員帳號列表
+      responses:
+        "200":
+          description: 管理員列表
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AdminUser'
+
+  /api/admin/users:
+    post:
+      tags: [後台 — 使用者管理]
+      summary: 建立新管理員帳號
+      description: 帳號建立後 Email 自動確認，無需驗證信即可登入。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: neweditor@rra.org.tw
+                password:
+                  type: string
+                  minLength: 6
+                  example: SecurePass123
+                role:
+                  type: string
+                  enum: [admin, editor, viewer]
+                  default: viewer
+      responses:
+        "200":
+          description: 建立成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  email:
+                    type: string
+                  role:
+                    type: string
+        "400":
+          description: email 或 password 缺少
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "500":
+          description: Supabase Auth 建立失敗
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/admin/users/{id}:
+    put:
+      tags: [後台 — 使用者管理]
+      summary: 更新管理員帳號
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: Supabase Auth User UUID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                role:
+                  type: string
+                  enum: [admin, editor, viewer]
+              example:
+                role: viewer
+      responses:
+        "200":
+          description: 更新後的帳號資訊
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  email:
+                    type: string
+                  role:
+                    type: string
+        "500":
+          description: 伺服器錯誤
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    delete:
+      tags: [後台 — 使用者管理]
+      summary: 刪除管理員帳號
+      description: "**注意：** API 本身無防止刪除自己帳號的限制，請前端呼叫前自行確認。"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: 刪除成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkResponse'
+        "500":
+          description: 伺服器錯誤
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  # ─── 後台 API — 網站設定 ────────────────────────────────────────
+
+  /api/admin/role-permissions:
+    get:
+      tags: [後台 — 網站設定]
+      summary: 取得角色權限設定
+      description: 若無自訂設定回傳 `null`，前端使用硬編碼預設值。
+      responses:
+        "200":
+          description: 角色權限物件或 null
+          content:
+            application/json:
+              schema:
+                nullable: true
+                type: object
+                example:
+                  admin:  { contacts: edit, members: edit, articles: edit, accounts: edit }
+                  editor: { contacts: edit, members: view, articles: edit, accounts: none }
+                  viewer: { contacts: view, members: view, articles: view, accounts: none }
+    put:
+      tags: [後台 — 網站設定]
+      summary: 儲存角色權限設定
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              example:
+                admin:  { contacts: edit, members: edit, articles: edit, accounts: edit }
+                editor: { contacts: edit, members: view, accounts: none }
+                viewer: { contacts: view, accounts: none }
+      responses:
+        "200":
+          description: 儲存成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkResponse'
+        "500":
+          description: 伺服器錯誤
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/admin/sdg-settings:
+    put:
+      tags: [後台 — 網站設定]
+      summary: 儲存 SDG 方塊設定
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/SdgBlock'
+              example:
+                - { no: 7,  color: "#FCC30B" }
+                - { no: 13, color: "#3F7E44" }
+      responses:
+        "200":
+          description: 儲存成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkResponse'
+        "500":
+          description: 伺服器錯誤
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/admin/pillars-content:
+    put:
+      tags: [後台 — 網站設定]
+      summary: 儲存「四大核心領域」多語系內容
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              description: 以語系代碼為 key 的完整多語系物件
+      responses:
+        "200":
+          description: 儲存成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkResponse'
+        "500":
+          description: 伺服器錯誤
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/admin/impact-content:
+    put:
+      tags: [後台 — 網站設定]
+      summary: 儲存「實際成效」多語系內容
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "200":
+          description: 儲存成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkResponse'
+        "500":
+          description: 伺服器錯誤
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/admin/action-content:
+    put:
+      tags: [後台 — 網站設定]
+      summary: 儲存「行動方案」多語系內容
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "200":
+          description: 儲存成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkResponse'
+        "500":
+          description: 伺服器錯誤
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/admin/about-content:
+    put:
+      tags: [後台 — 網站設定]
+      summary: 儲存「關於協會」多語系內容
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "200":
+          description: 儲存成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkResponse'
+        "500":
+          description: 伺服器錯誤
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'

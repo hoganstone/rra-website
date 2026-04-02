@@ -67,6 +67,12 @@ export default defineNuxtConfig({
           rel: 'stylesheet',
           href: 'https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&family=Outfit:wght@300;400;600;800&display=swap',
         },
+        {
+          rel: 'sitemap',
+          type: 'application/xml',
+          title: 'Sitemap',
+          href: '/sitemap.xml',
+        },
       ],
     },
   },

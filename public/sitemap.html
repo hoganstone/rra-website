@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RRA 資源再生協會 — 網站地圖</title>
+  <style>
+    /* ── Reset & Base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --eco-green:  #10B981;
+      --eco-dark:   #064E3B;
+      --eco-light:  #D1FAE5;
+      --ocean-blue: #0EA5E9;
+      --bg:         #030712;
+      --surface:    #0f172a;
+      --surface2:   #1e293b;
+      --border:     rgba(255,255,255,0.08);
+      --text:       #f8fafc;
+      --muted:      #94a3b8;
+      --radius:     12px;
+
+      --c-public:   #10B981;
+      --c-admin:    #6366f1;
+      --c-api-pub:  #0EA5E9;
+      --c-api-adm:  #f59e0b;
+      --c-section:  #8b5cf6;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 40px 24px 80px;
+    }
+
+    /* ── Header ── */
+    .header {
+      text-align: center;
+      margin-bottom: 56px;
+    }
+    .header-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(16,185,129,0.15);
+      color: var(--eco-green);
+      border: 1px solid rgba(16,185,129,0.3);
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+    .header h1 {
+      font-size: clamp(28px, 5vw, 48px);
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 12px;
+    }
+    .header h1 span { color: var(--eco-green); }
+    .header p {
+      color: var(--muted);
+      font-size: 15px;
+      max-width: 520px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+    .header-meta {
+      margin-top: 16px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* ── Legend ── */
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 48px;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .legend-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* ── Main grid ── */
+    .site-map {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 56px;
+    }
+
+    /* ── Section block ── */
+    .section-block { }
+    .section-label {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .section-label-dot {
+      width: 12px; height: 12px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+    .section-label h2 {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .section-label-line {
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ── Tree layout ── */
+    .tree {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    /* Root node */
+    .tree-root {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0;
+    }
+
+    /* The root card + children wrapper */
+    .tree-root-card {
+      position: relative;
+    }
+
+    /* Children row */
+    .tree-children {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding-top: 32px;
+      padding-left: 32px;
+      position: relative;
+    }
+
+    /* Vertical line from root down */
+    .tree-children::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 24px;
+      width: 2px;
+      background: var(--border);
+    }
+
+    /* Horizontal line to each child */
+    .tree-child-wrap {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+    }
+    .tree-child-wrap::before {
+      content: '';
+      position: absolute;
+      left: -32px;
+      top: 28px;
+      width: 30px;
+      height: 2px;
+      background: var(--border);
+    }
+
+    /* Sub-children */
+    .tree-sub-children {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-left: 28px;
+      padding-top: 10px;
+      position: relative;
+    }
+    .tree-sub-children::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 12px;
+      width: 2px;
+      background: var(--border);
+    }
+    .tree-sub-item {
+      position: relative;
+      padding-left: 24px;
+    }
+    .tree-sub-item::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 22px;
+      height: 2px;
+      background: var(--border);
+    }
+
+    /* ── Node card ── */
+    .node {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      min-width: 180px;
+      max-width: 240px;
+      cursor: default;
+      transition: border-color .2s, transform .15s, box-shadow .2s;
+      position: relative;
+    }
+    .node:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0,0,0,.4);
+    }
+    .node.root-node {
+      min-width: 220px;
+      background: var(--surface2);
+      border-width: 2px;
+    }
+    .node-type-bar {
+      width: 4px;
+      border-radius: 2px 0 0 2px;
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      border-radius: 12px 0 0 12px;
+    }
+    .node-icon {
+      font-size: 20px;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+    .node-path {
+      font-size: 10px;
+      font-family: 'Courier New', monospace;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .node-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .node-desc {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .node-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 600;
+      margin-top: 6px;
+    }
+
+    /* ── Small API card ── */
+    .api-node {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: border-color .2s;
+      white-space: nowrap;
+    }
+    .api-node:hover { border-color: rgba(255,255,255,.2); }
+    .api-method {
+      font-size: 10px;
+      font-weight: 800;
+      font-family: monospace;
+      padding: 2px 7px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+    .api-method.get  { background: rgba(16,185,129,.2); color: #10B981; }
+    .api-method.post { background: rgba(14,165,233,.2); color: #0EA5E9; }
+    .api-method.put  { background: rgba(245,158,11,.2);  color: #f59e0b; }
+    .api-method.del  { background: rgba(239,68,68,.2);   color: #ef4444; }
+
+    .api-path {
+      font-size: 11px;
+      font-family: 'Courier New', monospace;
+      color: var(--muted);
+      flex: 1;
+    }
+    .api-desc {
+      font-size: 11px;
+      color: rgba(148,163,184,.7);
+      margin-left: auto;
+      padding-left: 12px;
+      white-space: nowrap;
+    }
+
+    /* API grid */
+    .api-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+      gap: 8px;
+    }
+
+    /* ── Section page list (admin pages) ── */
+    .pages-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 14px;
+    }
+
+    /* ── Anchor sections ── */
+    .anchors-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .anchor-chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(16,185,129,.08);
+      border: 1px solid rgba(16,185,129,.2);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--eco-green);
+    }
+    .anchor-num {
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      background: var(--eco-green);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* ── Footer ── */
+    .footer {
+      text-align: center;
+      margin-top: 64px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    /* ── Color helpers ── */
+    .c-public   { color: var(--c-public);  }
+    .c-admin    { color: var(--c-admin);   }
+    .c-api-pub  { color: var(--c-api-pub); }
+    .c-api-adm  { color: var(--c-api-adm); }
+
+    .bg-public  { background: var(--c-public);  }
+    .bg-admin   { background: var(--c-admin);   }
+    .bg-api-pub { background: var(--c-api-pub); }
+    .bg-api-adm { background: var(--c-api-adm); }
+    .bg-section { background: var(--c-section); }
+
+    .border-public  { border-color: var(--c-public)  !important; }
+    .border-admin   { border-color: var(--c-admin)   !important; }
+    .border-api-pub { border-color: var(--c-api-pub) !important; }
+    .border-api-adm { border-color: var(--c-api-adm) !important; }
+
+    @media (max-width: 640px) {
+      .api-grid { grid-template-columns: 1fr; }
+      .pages-grid { grid-template-columns: repeat(2, 1fr); }
+      .tree-children { padding-left: 20px; gap: 12px; }
+      .api-desc { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════
+     HEADER
+════════════════════════════════════ -->
+<header class="header">
+  <div class="header-badge">
+    <span>🗺️</span> 網站地圖
+  </div>
+  <h1>RRA <span>資源再生協會</span><br/>網站架構總覽</h1>
+  <p>完整呈現前台頁面、後台管理系統與 API 端點的層次結構與路由關係。</p>
+  <div class="header-meta">rra-website.vercel.app &nbsp;·&nbsp; 最後更新：2026-03-30 &nbsp;·&nbsp; Nuxt 3 / Supabase</div>
+</header>
+
+<!-- ════════════════════════════════════
+     LEGEND
+════════════════════════════════════ -->
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot bg-public"></div>前台頁面（公開）</div>
+  <div class="legend-item"><div class="legend-dot bg-section"></div>頁面區塊（錨點）</div>
+  <div class="legend-item"><div class="legend-dot bg-admin"></div>後台管理（需登入）</div>
+  <div class="legend-item"><div class="legend-dot bg-api-pub"></div>公開 API</div>
+  <div class="legend-item"><div class="legend-dot bg-api-adm"></div>後台 API（需 Token）</div>
+</div>
+
+<div class="site-map">
+
+  <!-- ════════════════════════════════════
+       BLOCK 1 — 前台
+  ════════════════════════════════════ -->
+  <div class="section-block">
+    <div class="section-label">
+      <div class="section-label-dot bg-public"></div>
+      <h2>前台 — 公開網站</h2>
+      <div class="section-label-line"></div>
+    </div>
+
+    <!-- Root: 首頁 -->
+    <div class="node root-node border-public" style="margin-bottom:0;">
+      <div class="node-type-bar bg-public"></div>
+      <div class="node-icon">🏠</div>
+      <div class="node-path">/</div>
+      <div class="node-title">首頁（單頁應用）</div>
+      <div class="node-desc">多語系響應式單頁網站，含 10 個滾動區塊</div>
+      <span class="node-badge" style="background:rgba(16,185,129,.15);color:#10B981;">
+        zh-TW ／ en ／ ja
+      </span>
+    </div>
+
+    <!-- 錨點區塊 -->
+    <div class="anchors-row">
+      <div class="anchor-chip"><div class="anchor-num">1</div> #home &nbsp;英雄橫幅</div>
+      <div class="anchor-chip"><div class="anchor-num">2</div> #about &nbsp;關於協會</div>
+      <div class="anchor-chip"><div class="anchor-num">3</div> #pillars &nbsp;四大核心領域</div>
+      <div class="anchor-chip"><div class="anchor-num">4</div> 碳足跡試算器</div>
+      <div class="anchor-chip"><div class="anchor-num">5</div> #news &nbsp;最新消息</div>
+      <div class="anchor-chip"><div class="anchor-num">6</div> #impact &nbsp;實際成效</div>
+      <div class="anchor-chip"><div class="anchor-num">7</div> #action &nbsp;行動方案</div>
+      <div class="anchor-chip"><div class="anchor-num">8</div> #contact &nbsp;聯絡我們</div>
+      <div class="anchor-chip"><div class="anchor-num">9</div> 頁尾</div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════
+       BLOCK 2 — 後台管理
+  ════════════════════════════════════ -->
+  <div class="section-block">
+    <div class="section-label">
+      <div class="section-label-dot bg-admin"></div>
+      <h2>後台管理系統 /admin</h2>
+      <div class="section-label-line"></div>
+    </div>
+
+    <!-- Root: 後台登入 -->
+    <div class="node root-node border-admin" style="margin-bottom:20px;">
+      <div class="node-type-bar bg-admin"></div>
+      <div class="node-icon">🔐</div>
+      <div class="node-path">/admin/login</div>
+      <div class="node-title">後台登入</div>
+      <div class="node-desc">Supabase Auth 電子郵件 / 密碼登入</div>
+    </div>
+
+    <div class="pages-grid">
+
+      <div class="node border-admin">
+        <div class="node-type-bar bg-admin"></div>
+        <div class="node-icon">📊</div>
+        <div class="node-path">/admin</div>
+        <div class="node-title">儀表板</div>
+        <div class="node-desc">統計數字、會員結構、最新聯絡</div>
+      </div>
+
+      <div class="node border-admin">
+        <div class="node-type-bar bg-admin"></div>
+        <div class="node-icon">✉️</div>
+        <div class="node-path">/admin/contacts</div>
+        <div class="node-title">聯絡表單</div>
+        <div class="node-desc">查看、回覆、標記、匯出 CSV</div>
+      </div>
+
+      <div class="node border-admin">
+        <div class="node-type-bar bg-admin"></div>
+        <div class="node-icon">👥</div>
+        <div class="node-path">/admin/members</div>
+        <div class="node-title">會員管理</div>
+        <div class="node-desc">新增、切換狀態、刪除會員</div>
+      </div>
+
+      <div class="node border-admin">
+        <div class="node-type-bar bg-admin"></div>
+        <div class="node-icon">📝</div>
+        <div class="node-path">/admin/articles</div>
+        <div class="node-title">文章管理</div>
+        <div class="node-desc">發布、編輯、刪除文章</div>
+      </div>
+
+      <div class="node border-admin">
+        <div class="node-type-bar bg-admin"></div>
+        <div class="node-icon">🏛️</div>
+        <div class="node-path">/admin/about</div>
+        <div class="node-title">關於協會</div>
+        <div class="node-desc">標題、里程碑、圖片、SDG卡片（三語）</div>
+      </div>
+
+      <div class="node border-admin">
+        <div class="node-type-bar bg-admin"></div>
+        <div class="node-icon">🌿</div>
+        <div class="node-path">/admin/pillars</div>
+        <div class="node-title">核心領域</div>
+        <div class="node-desc">四大領域圖示、顏色、項目（三語）</div>
+      </div>
+
+      <div class="node border-admin">
+        <div class="node-type-bar bg-admin"></div>
+        <div class="node-icon">🎯</div>
+        <div class="node-path">/admin/sdg</div>
+        <div class="node-title">SDGs 設定</div>
+        <div class="node-desc">方塊編號與顏色（最多 17 個）</div>
+      </div>
+
+      <div class="node border-admin">
+        <div class="node-type-bar bg-admin"></div>
+        <div class="node-icon">📈</div>
+        <div class="node-path">/admin/impact</div>
+        <div class="node-title">實際成效</div>
+        <div class="node-desc">指標數字、案例、夥伴（三語）</div>
+      </div>
+
+      <div class="node border-admin">
+        <div class="node-type-bar bg-admin"></div>
+        <div class="node-icon">📦</div>
+        <div class="node-path">/admin/action</div>
+        <div class="node-title">行動方案</div>
+        <div class="node-desc">三個方案價格與特色（三語）</div>
+      </div>
+
+      <div class="node border-admin">
+        <div class="node-type-bar bg-admin"></div>
+        <div class="node-icon">⚙️</div>
+        <div class="node-path">/admin/settings</div>
+        <div class="node-title">系統設定</div>
+        <div class="node-desc">修改密碼、登出所有裝置</div>
+      </div>
+
+      <div class="node border-admin" style="border-color:#ef4444;">
+        <div class="node-type-bar" style="background:#ef4444;"></div>
+        <div class="node-icon">🛡️</div>
+        <div class="node-path">/admin/accounts</div>
+        <div class="node-title">帳號設定</div>
+        <div class="node-desc">管理員帳號 + 角色權限矩陣</div>
+        <span class="node-badge" style="background:rgba(239,68,68,.15);color:#ef4444;">
+          管理者專用
+        </span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════
+       BLOCK 3 — 公開 API
+  ════════════════════════════════════ -->
+  <div class="section-block">
+    <div class="section-label">
+      <div class="section-label-dot bg-api-pub"></div>
+      <h2>公開 API — /api/*（無需認證）</h2>
+      <div class="section-label-line"></div>
+    </div>
+    <div class="api-grid">
+      <div class="api-node border-api-pub">
+        <span class="api-method post">POST</span>
+        <span class="api-path">/api/contact</span>
+        <span class="api-desc">送出聯絡表單</span>
+      </div>
+      <div class="api-node border-api-pub">
+        <span class="api-method post">POST</span>
+        <span class="api-path">/api/join</span>
+        <span class="api-desc">申請加入會員</span>
+      </div>
+      <div class="api-node border-api-pub">
+        <span class="api-method get">GET</span>
+        <span class="api-path">/api/articles</span>
+        <span class="api-desc">取得最新 9 篇文章</span>
+      </div>
+      <div class="api-node border-api-pub">
+        <span class="api-method get">GET</span>
+        <span class="api-path">/api/about-content</span>
+        <span class="api-desc">關於協會多語系內容</span>
+      </div>
+      <div class="api-node border-api-pub">
+        <span class="api-method get">GET</span>
+        <span class="api-path">/api/pillars-content</span>
+        <span class="api-desc">核心領域多語系內容</span>
+      </div>
+      <div class="api-node border-api-pub">
+        <span class="api-method get">GET</span>
+        <span class="api-path">/api/sdg-settings</span>
+        <span class="api-desc">SDG 方塊陣列</span>
+      </div>
+      <div class="api-node border-api-pub">
+        <span class="api-method get">GET</span>
+        <span class="api-path">/api/impact-content</span>
+        <span class="api-desc">實際成效多語系內容</span>
+      </div>
+      <div class="api-node border-api-pub">
+        <span class="api-method get">GET</span>
+        <span class="api-path">/api/action-content</span>
+        <span class="api-desc">行動方案多語系內容</span>
+      </div>
+      <div class="api-node" style="border-color:rgba(239,68,68,.3);">
+        <span class="api-method" style="background:rgba(239,68,68,.15);color:#ef4444;">GET</span>
+        <span class="api-path">/api/debug</span>
+        <span class="api-desc" style="color:#ef4444;">環境變數狀態（勿對外）</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════
+       BLOCK 4 — 後台 API（需 Token）
+  ════════════════════════════════════ -->
+  <div class="section-block">
+    <div class="section-label">
+      <div class="section-label-dot bg-api-adm"></div>
+      <h2>後台 API — /api/admin/*（需 Bearer Token）</h2>
+      <div class="section-label-line"></div>
+    </div>
+    <div class="api-grid">
+
+      <!-- Stats -->
+      <div class="api-node border-api-adm">
+        <span class="api-method get">GET</span>
+        <span class="api-path">/api/admin/stats</span>
+        <span class="api-desc">儀表板統計數字</span>
+      </div>
+
+      <!-- Contacts -->
+      <div class="api-node border-api-adm">
+        <span class="api-method get">GET</span>
+        <span class="api-path">/api/admin/contacts</span>
+        <span class="api-desc">聯絡表單列表（分頁）</span>
+      </div>
+
+      <!-- Members -->
+      <div class="api-node border-api-adm">
+        <span class="api-method get">GET</span>
+        <span class="api-path">/api/admin/members</span>
+        <span class="api-desc">會員列表（分頁）</span>
+      </div>
+
+      <!-- Articles -->
+      <div class="api-node border-api-adm">
+        <span class="api-method get">GET</span>
+        <span class="api-path">/api/admin/articles-list</span>
+        <span class="api-desc">所有文章（含草稿）</span>
+      </div>
+      <div class="api-node border-api-adm">
+        <span class="api-method post">POST</span>
+        <span class="api-path">/api/admin/articles</span>
+        <span class="api-desc">新增文章</span>
+      </div>
+      <div class="api-node border-api-adm">
+        <span class="api-method put">PUT</span>
+        <span class="api-path">/api/admin/articles/:id</span>
+        <span class="api-desc">更新文章</span>
+      </div>
+      <div class="api-node border-api-adm">
+        <span class="api-method del">DEL</span>
+        <span class="api-path">/api/admin/articles/:id</span>
+        <span class="api-desc">刪除文章</span>
+      </div>
+      <div class="api-node border-api-adm">
+        <span class="api-method post">POST</span>
+        <span class="api-path">/api/admin/seed-articles</span>
+        <span class="api-desc">植入範例文章（初始化用）</span>
+      </div>
+
+      <!-- Users -->
+      <div class="api-node border-api-adm">
+        <span class="api-method get">GET</span>
+        <span class="api-path">/api/admin/users-list</span>
+        <span class="api-desc">管理員帳號列表</span>
+      </div>
+      <div class="api-node border-api-adm">
+        <span class="api-method post">POST</span>
+        <span class="api-path">/api/admin/users</span>
+        <span class="api-desc">建立管理員帳號</span>
+      </div>
+      <div class="api-node border-api-adm">
+        <span class="api-method put">PUT</span>
+        <span class="api-path">/api/admin/users/:id</span>
+        <span class="api-desc">更新帳號 Email / 密碼 / 角色</span>
+      </div>
+      <div class="api-node border-api-adm">
+        <span class="api-method del">DEL</span>
+        <span class="api-path">/api/admin/users/:id</span>
+        <span class="api-desc">刪除管理員帳號</span>
+      </div>
+
+      <!-- Role Permissions -->
+      <div class="api-node border-api-adm">
+        <span class="api-method get">GET</span>
+        <span class="api-path">/api/admin/role-permissions</span>
+        <span class="api-desc">角色權限矩陣</span>
+      </div>
+      <div class="api-node border-api-adm">
+        <span class="api-method put">PUT</span>
+        <span class="api-path">/api/admin/role-permissions</span>
+        <span class="api-desc">儲存角色權限設定</span>
+      </div>
+
+      <!-- CMS Settings -->
+      <div class="api-node border-api-adm">
+        <span class="api-method put">PUT</span>
+        <span class="api-path">/api/admin/sdg-settings</span>
+        <span class="api-desc">儲存 SDG 方塊設定</span>
+      </div>
+      <div class="api-node border-api-adm">
+        <span class="api-method put">PUT</span>
+        <span class="api-path">/api/admin/pillars-content</span>
+        <span class="api-desc">儲存核心領域內容</span>
+      </div>
+      <div class="api-node border-api-adm">
+        <span class="api-method put">PUT</span>
+        <span class="api-path">/api/admin/impact-content</span>
+        <span class="api-desc">儲存實際成效內容</span>
+      </div>
+      <div class="api-node border-api-adm">
+        <span class="api-method put">PUT</span>
+        <span class="api-path">/api/admin/action-content</span>
+        <span class="api-desc">儲存行動方案內容</span>
+      </div>
+      <div class="api-node border-api-adm">
+        <span class="api-method put">PUT</span>
+        <span class="api-path">/api/admin/about-content</span>
+        <span class="api-desc">儲存關於協會內容</span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════
+       BLOCK 5 — 資料庫
+  ════════════════════════════════════ -->
+  <div class="section-block">
+    <div class="section-label">
+      <div class="section-label-dot" style="background:#8b5cf6;"></div>
+      <h2>Supabase 資料庫 — 主要資料表</h2>
+      <div class="section-label-line"></div>
+    </div>
+    <div class="pages-grid">
+
+      <div class="node" style="border-color:rgba(139,92,246,.4);">
+        <div class="node-type-bar" style="background:#8b5cf6;"></div>
+        <div class="node-icon">📬</div>
+        <div class="node-title">contacts</div>
+        <div class="node-desc">id · name · email · org_type · topic · message · status · created_at</div>
+        <span class="node-badge" style="background:rgba(139,92,246,.15);color:#8b5cf6;">聯絡表單</span>
+      </div>
+
+      <div class="node" style="border-color:rgba(139,92,246,.4);">
+        <div class="node-type-bar" style="background:#8b5cf6;"></div>
+        <div class="node-icon">🧑‍💼</div>
+        <div class="node-title">members</div>
+        <div class="node-desc">id · name · email · phone · member_type · status · created_at</div>
+        <span class="node-badge" style="background:rgba(139,92,246,.15);color:#8b5cf6;">會員管理</span>
+      </div>
+
+      <div class="node" style="border-color:rgba(139,92,246,.4);">
+        <div class="node-type-bar" style="background:#8b5cf6;"></div>
+        <div class="node-icon">📄</div>
+        <div class="node-title">articles</div>
+        <div class="node-desc">id · title · excerpt · content · cover_url · tags · published · created_at</div>
+        <span class="node-badge" style="background:rgba(139,92,246,.15);color:#8b5cf6;">文章管理</span>
+      </div>
+
+      <div class="node" style="border-color:rgba(139,92,246,.4);">
+        <div class="node-type-bar" style="background:#8b5cf6;"></div>
+        <div class="node-icon">🔧</div>
+        <div class="node-title">site_settings</div>
+        <div class="node-desc">key · value (JSONB) · updated_at<br/>儲存 6 種 CMS 設定</div>
+        <span class="node-badge" style="background:rgba(139,92,246,.15);color:#8b5cf6;">CMS 設定</span>
+      </div>
+
+      <div class="node" style="border-color:rgba(139,92,246,.4);">
+        <div class="node-type-bar" style="background:#8b5cf6;"></div>
+        <div class="node-icon">🔑</div>
+        <div class="node-title">auth.users</div>
+        <div class="node-desc">id · email · user_metadata.role · last_sign_in_at · created_at</div>
+        <span class="node-badge" style="background:rgba(139,92,246,.15);color:#8b5cf6;">Supabase Auth</span>
+      </div>
+
+    </div>
+  </div>
+
+</div><!-- /site-map -->
+
+<div class="footer">
+  RRA 資源再生協會 &nbsp;·&nbsp; 網站地圖 &nbsp;·&nbsp; 由 Claude Sonnet 4.6 自動生成 &nbsp;·&nbsp; 2026-03-30
+</div>
+
+</body>
+</html>

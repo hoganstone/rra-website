@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset
+  xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+  xmlns:xhtml="http://www.w3.org/1999/xhtml"
+  xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
+>
+
+  <!-- ===================================================
+       首頁（含所有語言變體）
+       i18n strategy: no_prefix → 所有語言共用同一 URL
+       =================================================== -->
+  <url>
+    <loc>https://rra-website.vercel.app/</loc>
+    <lastmod>2026-03-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rra-website.vercel.app/"/>
+    <xhtml:link rel="alternate" hreflang="zh-TW"    href="https://rra-website.vercel.app/"/>
+    <xhtml:link rel="alternate" hreflang="en"       href="https://rra-website.vercel.app/"/>
+    <xhtml:link rel="alternate" hreflang="ja"       href="https://rra-website.vercel.app/"/>
+  </url>
+
+  <!-- ===================================================
+       頁面錨點區塊（方便搜尋引擎辨識主要內容區塊）
+       =================================================== -->
+
+  <!-- 關於協會 -->
+  <url>
+    <loc>https://rra-website.vercel.app/#about</loc>
+    <lastmod>2026-03-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rra-website.vercel.app/#about"/>
+    <xhtml:link rel="alternate" hreflang="zh-TW"    href="https://rra-website.vercel.app/#about"/>
+    <xhtml:link rel="alternate" hreflang="en"       href="https://rra-website.vercel.app/#about"/>
+    <xhtml:link rel="alternate" hreflang="ja"       href="https://rra-website.vercel.app/#about"/>
+  </url>
+
+  <!-- 四大核心領域 -->
+  <url>
+    <loc>https://rra-website.vercel.app/#pillars</loc>
+    <lastmod>2026-03-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rra-website.vercel.app/#pillars"/>
+    <xhtml:link rel="alternate" hreflang="zh-TW"    href="https://rra-website.vercel.app/#pillars"/>
+    <xhtml:link rel="alternate" hreflang="en"       href="https://rra-website.vercel.app/#pillars"/>
+    <xhtml:link rel="alternate" hreflang="ja"       href="https://rra-website.vercel.app/#pillars"/>
+  </url>
+
+  <!-- 最新消息 -->
+  <url>
+    <loc>https://rra-website.vercel.app/#news</loc>
+    <lastmod>2026-03-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rra-website.vercel.app/#news"/>
+    <xhtml:link rel="alternate" hreflang="zh-TW"    href="https://rra-website.vercel.app/#news"/>
+    <xhtml:link rel="alternate" hreflang="en"       href="https://rra-website.vercel.app/#news"/>
+    <xhtml:link rel="alternate" hreflang="ja"       href="https://rra-website.vercel.app/#news"/>
+  </url>
+
+  <!-- 實際成效 -->
+  <url>
+    <loc>https://rra-website.vercel.app/#impact</loc>
+    <lastmod>2026-03-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rra-website.vercel.app/#impact"/>
+    <xhtml:link rel="alternate" hreflang="zh-TW"    href="https://rra-website.vercel.app/#impact"/>
+    <xhtml:link rel="alternate" hreflang="en"       href="https://rra-website.vercel.app/#impact"/>
+    <xhtml:link rel="alternate" hreflang="ja"       href="https://rra-website.vercel.app/#impact"/>
+  </url>
+
+  <!-- 行動方案 -->
+  <url>
+    <loc>https://rra-website.vercel.app/#action</loc>
+    <lastmod>2026-03-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rra-website.vercel.app/#action"/>
+    <xhtml:link rel="alternate" hreflang="zh-TW"    href="https://rra-website.vercel.app/#action"/>
+    <xhtml:link rel="alternate" hreflang="en"       href="https://rra-website.vercel.app/#action"/>
+    <xhtml:link rel="alternate" hreflang="ja"       href="https://rra-website.vercel.app/#action"/>
+  </url>
+
+  <!-- 聯絡我們 -->
+  <url>
+    <loc>https://rra-website.vercel.app/#contact</loc>
+    <lastmod>2026-03-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://rra-website.vercel.app/#contact"/>
+    <xhtml:link rel="alternate" hreflang="zh-TW"    href="https://rra-website.vercel.app/#contact"/>
+    <xhtml:link rel="alternate" hreflang="en"       href="https://rra-website.vercel.app/#contact"/>
+    <xhtml:link rel="alternate" hreflang="ja"       href="https://rra-website.vercel.app/#contact"/>
+  </url>
+
+</urlset>

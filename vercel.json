@@ -1,11 +1,4 @@
 {
   "buildCommand": "npm run build",
-  "outputDirectory": ".output/public",
-  "framework": "nuxtjs",
-  "rewrites": [
-    {
-      "source": "/(.*)",
-      "destination": "/api/__nitro"
-    }
-  ]
+  "framework": "nuxtjs"
 }
