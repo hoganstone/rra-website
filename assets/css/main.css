@@ -115,12 +115,149 @@ html {
   scroll-behavior: smooth;
 }
 
+/* =========================================================
+   Dark mode — public site light sections
+   ========================================================= */
+.dark #about,
+.dark #pillars,
+.dark #impact,
+.dark #contact {
+  background-color: #111827 !important;
+}
+
+.dark #about .text-gray-900,
+.dark #pillars .text-gray-900,
+.dark #impact .text-gray-900,
+.dark #contact .text-gray-900 { color: #f9fafb !important; }
+
+.dark #about .text-gray-600,
+.dark #about .text-gray-700,
+.dark #pillars .text-gray-600,
+.dark #pillars .text-gray-700,
+.dark #impact .text-gray-600,
+.dark #impact .text-gray-700,
+.dark #contact .text-gray-600,
+.dark #contact .text-gray-700 { color: #9ca3af !important; }
+
+.dark #pillars .bg-white,
+.dark #impact .bg-white,
+.dark #contact .bg-white { background-color: #1f2937 !important; }
+
+.dark #pillars .bg-gray-50,
+.dark #impact .bg-gray-50,
+.dark #contact .bg-gray-50 { background-color: #111827 !important; }
+
+.dark #pillars .shadow-lg { box-shadow: 0 10px 25px rgba(0,0,0,0.4) !important; }
+
+.dark #contact input,
+.dark #contact select,
+.dark #contact textarea {
+  background-color: #1f2937 !important;
+  border-color: #374151 !important;
+  color: #f9fafb !important;
+}
+.dark #contact input::placeholder,
+.dark #contact textarea::placeholder { color: #6b7280 !important; }
+
+.dark #impact .bg-gray-50 { background-color: #1f2937 !important; }
+.dark #impact .text-gray-800 { color: #f3f4f6 !important; }
+.dark #impact .text-gray-500 { color: #9ca3af !important; }
+
+.dark .badge-eco {
+  background-color: rgba(16,185,129,0.15) !important;
+  color: #6ee7b7 !important;
+}
+
+/* =========================================================
+   Admin Light Mode — override hardcoded dark utilities
+   ========================================================= */
+html:not(.dark) .admin-layout {
+  background-color: #f1f5f9 !important;
+  color: #111827 !important;
+}
+
+html:not(.dark) .admin-layout aside {
+  background-color: #ffffff !important;
+  border-right-color: #e2e8f0 !important;
+}
+
+html:not(.dark) .admin-layout aside .border-b {
+  border-bottom-color: #e2e8f0 !important;
+}
+
+html:not(.dark) .admin-layout aside .text-white { color: #111827 !important; }
+html:not(.dark) .admin-layout aside .text-gray-400 { color: #6b7280 !important; }
+html:not(.dark) .admin-layout aside .text-xs { color: #6b7280; }
+
+html:not(.dark) .admin-sidebar-link {
+  color: #4b5563 !important;
+}
+html:not(.dark) .admin-sidebar-link:hover {
+  color: #111827 !important;
+  background-color: #f3f4f6 !important;
+}
+html:not(.dark) .admin-sidebar-link.active {
+  color: #065f46 !important;
+  background-color: rgba(16,185,129,0.1) !important;
+  border-color: rgba(16,185,129,0.3) !important;
+}
+
+html:not(.dark) .admin-layout header {
+  background-color: rgba(255,255,255,0.9) !important;
+  border-bottom-color: #e2e8f0 !important;
+}
+html:not(.dark) .admin-layout header .text-white { color: #111827 !important; }
+html:not(.dark) .admin-layout header .text-gray-400 { color: #6b7280 !important; }
+html:not(.dark) .admin-layout header button.text-gray-400:hover { color: #111827 !important; }
+
+html:not(.dark) .admin-layout .bg-gray-950 { background-color: #f1f5f9 !important; }
+html:not(.dark) .admin-layout .bg-gray-900 { background-color: #ffffff !important; }
+html:not(.dark) .admin-layout .bg-gray-900\/80 { background-color: rgba(255,255,255,0.9) !important; }
+
+html:not(.dark) .admin-layout .text-white { color: #111827 !important; }
+html:not(.dark) .admin-layout .text-gray-400 { color: #6b7280 !important; }
+html:not(.dark) .admin-layout .text-gray-300 { color: #4b5563 !important; }
+html:not(.dark) .admin-layout .text-gray-500 { color: #9ca3af !important; }
+
+html:not(.dark) .admin-layout .border-white\/10 { border-color: #e2e8f0 !important; }
+html:not(.dark) .admin-layout .border-white\/5  { border-color: #f1f5f9 !important; }
+html:not(.dark) .admin-layout .border-white\/20 { border-color: #cbd5e1 !important; }
+
+html:not(.dark) .admin-layout .bg-white\/5  { background-color: #f8fafc !important; }
+html:not(.dark) .admin-layout .bg-white\/10 { background-color: #f1f5f9 !important; }
+
+html:not(.dark) .admin-layout table thead tr {
+  background-color: #f8fafc;
+}
+html:not(.dark) .admin-layout table tr:hover {
+  background-color: #f1f5f9 !important;
+}
+
+html:not(.dark) .admin-input {
+  background-color: #f8fafc !important;
+  border-color: #d1d5db !important;
+  color: #111827 !important;
+}
+html:not(.dark) .admin-layout input,
+html:not(.dark) .admin-layout select,
+html:not(.dark) .admin-layout textarea {
+  background-color: #f8fafc !important;
+  border-color: #d1d5db !important;
+  color: #111827 !important;
+}
+
+html:not(.dark) .admin-layout .hover\:bg-white\/10:hover { background-color: #f1f5f9 !important; }
+
 ::-webkit-scrollbar {
   width: 6px;
 }
 
 ::-webkit-scrollbar-track {
   background: #f1f5f9;
+}
+
+.dark ::-webkit-scrollbar-track {
+  background: #1f2937;
 }
 
 ::-webkit-scrollbar-thumb {

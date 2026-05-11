@@ -132,6 +132,78 @@
       </div>
     </div>
 
+    <!-- ── Tab 3: 登入記錄 ── -->
+    <div v-if="activeTab === 'login-logs'" class="space-y-4">
+      <div class="flex items-center justify-between">
+        <p class="text-gray-400 text-sm">最近 300 筆登入記錄</p>
+        <button
+          class="flex items-center gap-2 bg-white/5 border border-white/10 text-gray-300 rounded-xl px-4 py-2 text-sm hover:bg-white/10 transition-all disabled:opacity-50"
+          :disabled="loadingLogs"
+          @click="fetchLogs"
+        >
+          <RefreshCw class="w-4 h-4" :class="{ 'animate-spin': loadingLogs }" />
+          重新整理
+        </button>
+      </div>
+
+      <!-- Loading -->
+      <div v-if="loadingLogs" class="space-y-3">
+        <div v-for="i in 5" :key="i" class="h-14 bg-gray-900 rounded-2xl animate-pulse border border-white/10" />
+      </div>
+
+      <!-- Logs Table -->
+      <div v-else class="bg-gray-900 border border-white/10 rounded-2xl overflow-hidden">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b border-white/10 text-gray-400 text-xs uppercase tracking-wider">
+              <th class="text-left px-6 py-3">帳號</th>
+              <th class="text-left px-6 py-3">IP 位址</th>
+              <th class="text-left px-6 py-3">登入時間</th>
+              <th class="text-left px-6 py-3">登出時間</th>
+              <th class="text-left px-6 py-3">在線時間</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="log in loginLogs"
+              :key="log.id"
+              class="border-b border-white/5 last:border-0 hover:bg-white/5 transition-colors"
+            >
+              <td class="px-6 py-3 text-white font-medium">{{ log.email }}</td>
+              <td class="px-6 py-3 text-gray-400 font-mono text-xs">{{ log.ip_address }}</td>
+              <td class="px-6 py-3">
+                <div class="flex items-center gap-1.5 text-eco-green text-xs">
+                  <LogIn class="w-3.5 h-3.5" />
+                  {{ formatLogDate(log.login_at) }}
+                </div>
+              </td>
+              <td class="px-6 py-3">
+                <div v-if="log.logout_at" class="flex items-center gap-1.5 text-gray-400 text-xs">
+                  <LogOut class="w-3.5 h-3.5" />
+                  {{ formatLogDate(log.logout_at) }}
+                </div>
+                <span v-else class="inline-flex items-center gap-1 text-xs bg-eco-green/20 text-eco-green px-2 py-0.5 rounded-full">
+                  <span class="w-1.5 h-1.5 rounded-full bg-eco-green animate-pulse" />
+                  在線中
+                </span>
+              </td>
+              <td class="px-6 py-3">
+                <div v-if="log.duration_seconds != null" class="flex items-center gap-1.5 text-gray-400 text-xs">
+                  <Clock class="w-3.5 h-3.5" />
+                  {{ formatDuration(log.duration_seconds) }}
+                </div>
+                <span v-else-if="!log.logout_at" class="text-gray-600 text-xs">—</span>
+                <span v-else class="text-gray-600 text-xs">—</span>
+              </td>
+            </tr>
+            <tr v-if="loginLogs.length === 0">
+              <td colspan="5" class="px-6 py-10 text-center text-gray-500 text-sm">尚無登入記錄</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
     <!-- User Modal -->
     <Teleport to="body">
       <Transition enter-active-class="transition-opacity duration-200" enter-from-class="opacity-0" enter-to-class="opacity-100">
@@ -183,7 +255,7 @@
 </template>
 
 <script setup lang="ts">
-import { UserPlus, Edit3, Trash2, X } from 'lucide-vue-next'
+import { UserPlus, Edit3, Trash2, X, RefreshCw, Clock, LogIn, LogOut } from 'lucide-vue-next'
 import { FEATURES, DEFAULT_PERMISSIONS, type Feature, type Permission } from '~/composables/useAdminPermission'
 
 definePageMeta({ layout: 'admin', middleware: 'admin' })
@@ -195,6 +267,7 @@ const currentUser = useSupabaseUser()
 const TABS = [
   { key: 'users',       label: '使用者管理' },
   { key: 'permissions', label: '角色權限設定' },
+  { key: 'login-logs',  label: '登入記錄' },
 ]
 const activeTab = ref('users')
 
@@ -302,6 +375,50 @@ async function savePermissions() {
   } catch (e) { alert('儲存失敗') }
   savingPerms.value = false
 }
+
+// ── Login Logs ────────────────────────────────────────────────
+type LoginLog = {
+  id: string
+  email: string
+  ip_address: string
+  login_at: string
+  logout_at: string | null
+  duration_seconds: number | null
+}
+
+const loadingLogs = ref(false)
+const loginLogs = ref<LoginLog[]>([])
+
+function formatLogDate(d: string) {
+  return new Date(d).toLocaleString('zh-TW', {
+    year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit',
+  })
+}
+
+function formatDuration(seconds: number): string {
+  if (seconds < 60) return `${seconds} 秒`
+  const h = Math.floor(seconds / 3600)
+  const m = Math.floor((seconds % 3600) / 60)
+  const s = seconds % 60
+  if (h > 0) return `${h} 時 ${m} 分 ${s} 秒`
+  return `${m} 分 ${s} 秒`
+}
+
+async function fetchLogs() {
+  loadingLogs.value = true
+  try {
+    const { data: { session } } = await supabase.auth.getSession()
+    loginLogs.value = await $fetch<LoginLog[]>('/api/admin/login-logs', {
+      headers: { Authorization: `Bearer ${session?.access_token}` },
+    })
+  } catch {}
+  loadingLogs.value = false
+}
+
+watch(activeTab, (tab) => {
+  if (tab === 'login-logs' && loginLogs.value.length === 0) fetchLogs()
+})
 
 onMounted(async () => {
   try {

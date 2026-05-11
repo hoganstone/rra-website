@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen bg-gray-950 text-white flex">
+  <div class="admin-layout min-h-screen bg-gray-950 text-white flex">
     <!-- Sidebar -->
     <aside
       :class="[
@@ -90,6 +90,16 @@
         <div class="flex-1">
           <h1 class="text-lg font-semibold text-white">{{ pageTitle }}</h1>
         </div>
+        <!-- Theme Toggle -->
+        <button
+          class="p-2 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition-all"
+          :title="isDark ? '切換淺色模式' : '切換深色模式'"
+          @click="toggleTheme"
+        >
+          <Sun v-if="isDark" class="w-4 h-4" />
+          <Moon v-else class="w-4 h-4" />
+        </button>
+
         <!-- View-only banner -->
         <div v-if="currentPageReadOnly" class="flex items-center gap-1.5 text-xs bg-amber-500/20 text-amber-400 px-3 py-1.5 rounded-lg">
           <Eye class="w-3.5 h-3.5" />
@@ -110,7 +120,7 @@
 import {
   Recycle, LayoutDashboard, Mail, Users, FileText, Settings,
   Grid3x3, LayoutGrid, BarChart2, Layers, Globe, ExternalLink,
-  LogOut, Menu, UserCog, Eye, Info,
+  LogOut, Menu, UserCog, Eye, Info, Sun, Moon,
 } from 'lucide-vue-next'
 import { useAdminPermission, type Feature } from '~/composables/useAdminPermission'
 
@@ -119,6 +129,7 @@ const router = useRouter()
 const supabase = useSupabaseClient()
 const user = useSupabaseUser()
 const { currentRole, can, permFor } = useAdminPermission()
+const { isDark, toggle: toggleTheme } = useTheme()
 
 const sidebarOpen = ref(false)
 const pendingContacts = ref(0)
@@ -183,6 +194,19 @@ const pageTitle = computed(() => pageTitles[route.path] || '後台管理')
 const currentDate = computed(() => new Date().toLocaleDateString('zh-TW', { year: 'numeric', month: 'long', day: 'numeric' }))
 
 async function logout() {
+  const logId = localStorage.getItem('rra_login_log_id')
+  if (logId) {
+    const { data: { session } } = await supabase.auth.getSession()
+    if (session?.access_token) {
+      try {
+        await $fetch(`/api/admin/login-log/${logId}`, {
+          method: 'PATCH',
+          headers: { Authorization: `Bearer ${session.access_token}` },
+        })
+      } catch {}
+    }
+    localStorage.removeItem('rra_login_log_id')
+  }
   await supabase.auth.signOut()
   router.push('/admin/login')
 }

@@ -139,6 +139,30 @@ CREATE POLICY "articles_all_admin" ON articles
   WITH CHECK (true);
 
 -- =============================================
+-- Login Logs Table (登入記錄)
+-- =============================================
+CREATE TABLE IF NOT EXISTS login_logs (
+  id UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
+  user_id UUID REFERENCES auth.users(id) ON DELETE SET NULL,
+  email VARCHAR(255) NOT NULL,
+  ip_address VARCHAR(100) DEFAULT 'unknown',
+  login_at TIMESTAMPTZ DEFAULT NOW(),
+  logout_at TIMESTAMPTZ,
+  duration_seconds INT
+);
+
+CREATE INDEX IF NOT EXISTS idx_login_logs_user_id ON login_logs(user_id);
+CREATE INDEX IF NOT EXISTS idx_login_logs_login_at ON login_logs(login_at DESC);
+
+-- Only authenticated admin service role can read/write login_logs
+ALTER TABLE login_logs ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "login_logs_service_only" ON login_logs
+  FOR ALL TO authenticated
+  USING (true)
+  WITH CHECK (true);
+
+-- =============================================
 -- Sample Data (Optional - for testing)
 -- =============================================
 

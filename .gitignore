@@ -4,3 +4,11 @@ node_modules/
 .output/
 dist/
 .env
+.env*.local
+
+# Claude Code local settings
+.claude/
+
+# Binary design / presentation files
+*.pen
+*.pptx

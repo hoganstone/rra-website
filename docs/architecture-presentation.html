@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RRA Website 程式架構簡報</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --eco-green: #10B981;
+    --eco-dark: #064E3B;
+    --eco-light: #D1FAE5;
+    --ocean-blue: #0EA5E9;
+    --slate: #1E293B;
+    --slate-light: #334155;
+    --code-bg: #0F172A;
+    --code-text: #E2E8F0;
+  }
+
+  body {
+    font-family: 'Segoe UI', 'Noto Sans TC', sans-serif;
+    background: #0F172A;
+    color: #E2E8F0;
+    overflow: hidden;
+    height: 100vh;
+  }
+
+  /* Slides */
+  .slide {
+    display: none;
+    width: 100vw;
+    height: 100vh;
+    padding: 48px 72px;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .slide.active { display: flex; }
+
+  /* Navigation */
+  .nav {
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: rgba(15,23,42,0.85);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(16,185,129,0.25);
+    border-radius: 999px;
+    padding: 10px 24px;
+    z-index: 100;
+  }
+  .nav button {
+    background: none;
+    border: none;
+    color: var(--eco-green);
+    font-size: 18px;
+    cursor: pointer;
+    padding: 4px 12px;
+    border-radius: 6px;
+    transition: background 0.2s;
+  }
+  .nav button:hover { background: rgba(16,185,129,0.15); }
+  .nav .counter { color: #94A3B8; font-size: 13px; min-width: 60px; text-align: center; }
+  .nav .dots { display: flex; gap: 6px; }
+  .nav .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: #334155;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+  }
+  .nav .dot.active { background: var(--eco-green); transform: scale(1.3); }
+
+  /* Backgrounds */
+  .bg-hero {
+    background: radial-gradient(ellipse at 20% 50%, rgba(16,185,129,0.18) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(14,165,233,0.15) 0%, transparent 50%),
+                #0F172A;
+  }
+  .bg-dark { background: #0F172A; }
+  .bg-slate { background: #1E293B; }
+  .bg-gradient {
+    background: linear-gradient(135deg, #064E3B 0%, #0F172A 50%, #0C4A6E 100%);
+  }
+  .bg-code {
+    background: linear-gradient(160deg, #0F172A 60%, #1E293B 100%);
+  }
+
+  /* Slide number badge */
+  .slide-num {
+    position: absolute;
+    top: 24px;
+    right: 32px;
+    font-size: 12px;
+    color: #475569;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Section tag */
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(16,185,129,0.15);
+    border: 1px solid rgba(16,185,129,0.4);
+    color: var(--eco-green);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 999px;
+    margin-bottom: 20px;
+    width: fit-content;
+  }
+
+  /* Typography */
+  h1 { font-size: clamp(36px, 5vw, 64px); font-weight: 800; line-height: 1.1; }
+  h2 { font-size: clamp(24px, 3.5vw, 44px); font-weight: 700; line-height: 1.2; }
+  h3 { font-size: clamp(16px, 2vw, 24px); font-weight: 600; line-height: 1.4; }
+  h4 { font-size: 14px; font-weight: 600; letter-spacing: 0.05em; }
+  p  { font-size: clamp(14px, 1.3vw, 16px); line-height: 1.75; color: #94A3B8; }
+
+  .text-grad {
+    background: linear-gradient(90deg, var(--eco-green), var(--ocean-blue));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .text-muted { color: #64748B; }
+  .text-green { color: var(--eco-green); }
+  .text-blue  { color: var(--ocean-blue); }
+  .text-white { color: #F1F5F9; }
+
+  /* Cards */
+  .card {
+    background: rgba(30,41,59,0.7);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 14px;
+    padding: 20px 24px;
+    backdrop-filter: blur(8px);
+  }
+  .card-green {
+    background: rgba(16,185,129,0.08);
+    border: 1px solid rgba(16,185,129,0.25);
+    border-radius: 14px;
+    padding: 20px 24px;
+  }
+  .card-blue {
+    background: rgba(14,165,233,0.08);
+    border: 1px solid rgba(14,165,233,0.25);
+    border-radius: 14px;
+    padding: 20px 24px;
+  }
+
+  /* Code block */
+  .code {
+    background: #020617;
+    border: 1px solid #1E293B;
+    border-radius: 10px;
+    padding: 16px 20px;
+    font-family: 'Cascadia Code', 'Fira Code', Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    color: #E2E8F0;
+    overflow-x: auto;
+  }
+  .kw  { color: #C084FC; }
+  .fn  { color: #60A5FA; }
+  .str { color: #86EFAC; }
+  .cm  { color: #475569; }
+  .tp  { color: #FDE68A; }
+
+  /* Grid */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .grid-auto { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+
+  /* Badge row */
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .badge {
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-weight: 500;
+  }
+  .badge-green { background: rgba(16,185,129,0.2); color: #34D399; border: 1px solid rgba(16,185,129,0.3); }
+  .badge-blue  { background: rgba(14,165,233,0.2); color: #38BDF8; border: 1px solid rgba(14,165,233,0.3); }
+  .badge-purple{ background: rgba(192,132,252,0.2); color: #C084FC; border: 1px solid rgba(192,132,252,0.3); }
+  .badge-orange{ background: rgba(251,146,60,0.2); color: #FB923C; border: 1px solid rgba(251,146,60,0.3); }
+  .badge-yellow{ background: rgba(253,224,71,0.2); color: #FDE047; border: 1px solid rgba(253,224,71,0.3); }
+
+  /* Table */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead tr { border-bottom: 1px solid rgba(16,185,129,0.4); }
+  th { padding: 10px 14px; text-align: left; color: var(--eco-green); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; }
+  td { padding: 9px 14px; color: #CBD5E1; border-bottom: 1px solid rgba(255,255,255,0.04); }
+  tr:hover td { background: rgba(255,255,255,0.03); }
+
+  /* Flow diagram */
+  .flow {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    flex-wrap: wrap;
+  }
+  .flow-box {
+    background: rgba(16,185,129,0.12);
+    border: 1px solid rgba(16,185,129,0.3);
+    border-radius: 10px;
+    padding: 10px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #E2E8F0;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .flow-arrow {
+    color: var(--eco-green);
+    font-size: 18px;
+    padding: 0 8px;
+  }
+
+  /* Icon emoji */
+  .icon { font-size: 32px; margin-bottom: 10px; display: block; }
+  .icon-sm { font-size: 20px; margin-right: 8px; }
+
+  /* Divider */
+  .divider {
+    width: 60px; height: 3px;
+    background: linear-gradient(90deg, var(--eco-green), var(--ocean-blue));
+    border-radius: 2px;
+    margin: 14px 0;
+  }
+
+  /* List */
+  .list { list-style: none; }
+  .list li {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 6px 0;
+    font-size: 14px;
+    color: #CBD5E1;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .list li::before {
+    content: '▶';
+    color: var(--eco-green);
+    font-size: 10px;
+    margin-top: 4px;
+    flex-shrink: 0;
+  }
+
+  /* Metric */
+  .metric { text-align: center; }
+  .metric .num {
+    font-size: 48px; font-weight: 800;
+    background: linear-gradient(90deg, var(--eco-green), var(--ocean-blue));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .metric .label { font-size: 13px; color: #64748B; margin-top: 4px; }
+
+  /* Pill */
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(30,41,59,0.8);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 999px;
+    padding: 5px 14px;
+    font-size: 13px;
+    color: #CBD5E1;
+    margin: 4px;
+  }
+
+  /* Accent line */
+  .accent-line {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+    background: linear-gradient(180deg, var(--eco-green), var(--ocean-blue));
+    border-radius: 0 2px 2px 0;
+  }
+
+  /* Scroll hint */
+  .scroll-area { overflow-y: auto; max-height: calc(100vh - 200px); }
+  .scroll-area::-webkit-scrollbar { width: 4px; }
+  .scroll-area::-webkit-scrollbar-track { background: transparent; }
+  .scroll-area::-webkit-scrollbar-thumb { background: rgba(16,185,129,0.4); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<!-- ═══ Slide 1: Cover ═══ -->
+<div class="slide bg-hero active" id="slide-1">
+  <div style="max-width:900px">
+    <div class="tag">🌿 技術文件簡報</div>
+    <h1>
+      <span class="text-grad">RRA Website</span><br>
+      <span class="text-white">程式架構總覽</span>
+    </h1>
+    <div class="divider"></div>
+    <p style="font-size:18px; margin-top: 16px; max-width: 600px;">
+      完整解析網站的技術堆疊、系統架構、API 設計、<br>
+      核心函數與資料流程
+    </p>
+    <div class="badges" style="margin-top: 32px;">
+      <span class="badge badge-green">Nuxt 3</span>
+      <span class="badge badge-blue">Vue 3</span>
+      <span class="badge badge-purple">TypeScript</span>
+      <span class="badge badge-orange">Supabase</span>
+      <span class="badge badge-yellow">Tailwind CSS</span>
+      <span class="badge badge-green">i18n</span>
+      <span class="badge badge-blue">Vercel</span>
+    </div>
+  </div>
+  <div style="position:absolute; right:72px; bottom:80px; text-align:right;">
+    <div style="font-size:12px; color:#475569;">資源再生協會 RRA</div>
+    <div style="font-size:11px; color:#334155; margin-top:4px;">架構文件 v1.0</div>
+  </div>
+</div>
+
+<!-- ═══ Slide 2: 目錄 ═══ -->
+<div class="slide bg-slate" id="slide-2">
+  <div class="slide-num">2 / 15</div>
+  <div class="tag">📋 目錄</div>
+  <h2 class="text-white" style="margin-bottom:32px;">簡報大綱</h2>
+  <div class="grid-2" style="gap:14px; max-width:1000px;">
+    <div class="card" style="display:flex; align-items:center; gap:16px;">
+      <div style="font-size:28px;">🏗️</div>
+      <div>
+        <div style="color:#E2E8F0; font-weight:600; font-size:15px;">01 — 技術堆疊</div>
+        <div style="color:#64748B; font-size:13px;">框架、函式庫、工具</div>
+      </div>
+    </div>
+    <div class="card" style="display:flex; align-items:center; gap:16px;">
+      <div style="font-size:28px;">📁</div>
+      <div>
+        <div style="color:#E2E8F0; font-weight:600; font-size:15px;">02 — 專案結構</div>
+        <div style="color:#64748B; font-size:13px;">目錄架構與分層設計</div>
+      </div>
+    </div>
+    <div class="card" style="display:flex; align-items:center; gap:16px;">
+      <div style="font-size:28px;">🧩</div>
+      <div>
+        <div style="color:#E2E8F0; font-weight:600; font-size:15px;">03 — 元件系統</div>
+        <div style="color:#64748B; font-size:13px;">公開端與管理端元件</div>
+      </div>
+    </div>
+    <div class="card" style="display:flex; align-items:center; gap:16px;">
+      <div style="font-size:28px;">🔧</div>
+      <div>
+        <div style="color:#E2E8F0; font-weight:600; font-size:15px;">04 — Composables</div>
+        <div style="color:#64748B; font-size:13px;">可複用邏輯封裝</div>
+      </div>
+    </div>
+    <div class="card" style="display:flex; align-items:center; gap:16px;">
+      <div style="font-size:28px;">🌐</div>
+      <div>
+        <div style="color:#E2E8F0; font-weight:600; font-size:15px;">05 — API 設計</div>
+        <div style="color:#64748B; font-size:13px;">RESTful 端點規格</div>
+      </div>
+    </div>
+    <div class="card" style="display:flex; align-items:center; gap:16px;">
+      <div style="font-size:28px;">🔐</div>
+      <div>
+        <div style="color:#E2E8F0; font-weight:600; font-size:15px;">06 — 身份驗證</div>
+        <div style="color:#64748B; font-size:13px;">Auth 流程與 RBAC</div>
+      </div>
+    </div>
+    <div class="card" style="display:flex; align-items:center; gap:16px;">
+      <div style="font-size:28px;">💾</div>
+      <div>
+        <div style="color:#E2E8F0; font-weight:600; font-size:15px;">07 — 資料模型</div>
+        <div style="color:#64748B; font-size:13px;">資料庫表格設計</div>
+      </div>
+    </div>
+    <div class="card" style="display:flex; align-items:center; gap:16px;">
+      <div style="font-size:28px;">🌏</div>
+      <div>
+        <div style="color:#E2E8F0; font-weight:600; font-size:15px;">08 — 多語系 i18n</div>
+        <div style="color:#64748B; font-size:13px;">三語系設計架構</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ Slide 3: 技術堆疊 ═══ -->
+<div class="slide bg-dark" id="slide-3">
+  <div class="slide-num">3 / 15</div>
+  <div class="tag">🏗️ 01 — 技術堆疊</div>
+  <h2 class="text-white" style="margin-bottom: 24px;">Technology Stack</h2>
+  <div class="grid-2" style="gap:20px; max-width:1100px;">
+    <div>
+      <h4 style="color:#94A3B8; margin-bottom:12px;">FRONTEND</h4>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <div class="card" style="display:flex; align-items:center; gap:14px; padding:14px 18px;">
+          <div style="font-size:24px;">⚡</div>
+          <div>
+            <div style="color:#E2E8F0; font-weight:600;">Nuxt 3.13.2</div>
+            <div style="color:#64748B; font-size:12px;">SSR / SSG 全端框架</div>
+          </div>
+          <div class="badge badge-green" style="margin-left:auto;">Core</div>
+        </div>
+        <div class="card" style="display:flex; align-items:center; gap:14px; padding:14px 18px;">
+          <div style="font-size:24px;">💚</div>
+          <div>
+            <div style="color:#E2E8F0; font-weight:600;">Vue 3.5.11</div>
+            <div style="color:#64748B; font-size:12px;">Composition API</div>
+          </div>
+          <div class="badge badge-green" style="margin-left:auto;">Core</div>
+        </div>
+        <div class="card" style="display:flex; align-items:center; gap:14px; padding:14px 18px;">
+          <div style="font-size:24px;">🎨</div>
+          <div>
+            <div style="color:#E2E8F0; font-weight:600;">Tailwind CSS 3.4</div>
+            <div style="color:#64748B; font-size:12px;">Utility-first styling</div>
+          </div>
+        </div>
+        <div class="card" style="display:flex; align-items:center; gap:14px; padding:14px 18px;">
+          <div style="font-size:24px;">🧱</div>
+          <div>
+            <div style="color:#E2E8F0; font-weight:600;">shadcn-nuxt + Radix Vue</div>
+            <div style="color:#64748B; font-size:12px;">Headless UI 元件庫</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <h4 style="color:#94A3B8; margin-bottom:12px;">BACKEND & INFRA</h4>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <div class="card" style="display:flex; align-items:center; gap:14px; padding:14px 18px;">
+          <div style="font-size:24px;">🟢</div>
+          <div>
+            <div style="color:#E2E8F0; font-weight:600;">Supabase</div>
+            <div style="color:#64748B; font-size:12px;">PostgreSQL + Auth + RLS</div>
+          </div>
+          <div class="badge badge-orange" style="margin-left:auto;">DB</div>
+        </div>
+        <div class="card" style="display:flex; align-items:center; gap:14px; padding:14px 18px;">
+          <div style="font-size:24px;">⚙️</div>
+          <div>
+            <div style="color:#E2E8F0; font-weight:600;">Nitro (Server Engine)</div>
+            <div style="color:#64748B; font-size:12px;">API 路由處理</div>
+          </div>
+        </div>
+        <div class="card" style="display:flex; align-items:center; gap:14px; padding:14px 18px;">
+          <div style="font-size:24px;">▲</div>
+          <div>
+            <div style="color:#E2E8F0; font-weight:600;">Vercel</div>
+            <div style="color:#64748B; font-size:12px;">部署 / CDN / CI-CD</div>
+          </div>
+        </div>
+        <div class="card" style="display:flex; align-items:center; gap:14px; padding:14px 18px;">
+          <div style="font-size:24px;">🔵</div>
+          <div>
+            <div style="color:#E2E8F0; font-weight:600;">TypeScript 5.6</div>
+            <div style="color:#64748B; font-size:12px;">型別安全</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ Slide 4: 專案結構 ═══ -->
+<div class="slide bg-code" id="slide-4">
+  <div class="slide-num">4 / 15</div>
+  <div class="tag">📁 02 — 專案結構</div>
+  <h2 class="text-white" style="margin-bottom:22px;">目錄架構</h2>
+  <div class="grid-2" style="gap:20px; align-items:start; max-width:1100px;">
+    <div class="code" style="font-size:12.5px; line-height:1.8;">
+<span class="cm">rra-website/</span>
+├── <span class="fn">pages/</span>           <span class="cm"># 頁面路由 (自動)</span>
+│   ├── <span class="str">index.vue</span>    <span class="cm"># 公開首頁</span>
+│   └── <span class="str">admin/</span>       <span class="cm"># 管理後台</span>
+│       ├── index.vue    <span class="cm"># 儀表板</span>
+│       ├── contacts.vue
+│       ├── members.vue
+│       ├── articles.vue
+│       ├── accounts.vue
+│       └── login.vue
+├── <span class="fn">components/</span>
+│   └── <span class="str">public/</span>      <span class="cm"># 前台 UI 元件</span>
+├── <span class="fn">composables/</span>     <span class="cm"># 可複用邏輯</span>
+├── <span class="fn">layouts/</span>         <span class="cm"># 版型 (default / admin)</span>
+├── <span class="fn">middleware/</span>      <span class="cm"># 路由守衛</span>
+├── <span class="fn">server/</span>
+│   ├── <span class="str">api/</span>         <span class="cm"># REST 端點</span>
+│   └── <span class="str">utils/</span>       <span class="cm"># supabase 工具</span>
+├── <span class="fn">locales/</span>         <span class="cm"># i18n 翻譯檔</span>
+├── <span class="fn">assets/css/</span>      <span class="cm"># 全域樣式</span>
+└── <span class="str">nuxt.config.ts</span>  <span class="cm"># 核心設定</span>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:14px;">
+      <div class="card-green" style="position:relative; padding-left:20px;">
+        <div class="accent-line"></div>
+        <h4 style="color:#34D399; margin-bottom:6px;">分層架構</h4>
+        <p style="font-size:13px;">採用 Nuxt 3 慣例式路由，pages/ 目錄即路由，無需額外設定</p>
+      </div>
+      <div class="card-blue" style="position:relative; padding-left:20px;">
+        <div class="accent-line" style="background: linear-gradient(180deg, var(--ocean-blue), var(--eco-green));"></div>
+        <h4 style="color:#38BDF8; margin-bottom:6px;">前後端一體</h4>
+        <p style="font-size:13px;">server/api/ 透過 Nitro 提供 API，與前端共用同一個 Nuxt 專案</p>
+      </div>
+      <div class="card" style="position:relative; padding-left:20px;">
+        <div class="accent-line" style="background: #C084FC;"></div>
+        <h4 style="color:#C084FC; margin-bottom:6px;">版型隔離</h4>
+        <p style="font-size:13px;">layouts/default.vue 公開前台，layouts/admin.vue 管理後台，各自獨立</p>
+      </div>
+      <div class="card" style="position:relative; padding-left:20px;">
+        <div class="accent-line" style="background: #FB923C;"></div>
+        <h4 style="color:#FB923C; margin-bottom:6px;">靜態資源</h4>
+        <p style="font-size:13px;">public/ 直接對應根目錄，Vercel CDN 加速靜態資源</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ Slide 5: 前台元件 ═══ -->
+<div class="slide bg-dark" id="slide-5">
+  <div class="slide-num">5 / 15</div>
+  <div class="tag">🧩 03 — 元件系統</div>
+  <h2 class="text-white" style="margin-bottom:22px;">公開前台元件 <span style="color:#64748B; font-size:20px;">components/public/</span></h2>
+  <div class="grid-3" style="gap:12px; max-width:1200px;">
+    <div class="card" style="padding:16px 18px;">
+      <div style="font-size:22px; margin-bottom:8px;">🔝</div>
+      <div style="color:#E2E8F0; font-weight:600; font-size:14px;">Navbar.vue</div>
+      <div style="color:#64748B; font-size:12px; margin-top:4px;">語言切換、滾動固定、<br>手機選單、Logo</div>
+    </div>
+    <div class="card" style="padding:16px 18px;">
+      <div style="font-size:22px; margin-bottom:8px;">🎯</div>
+      <div style="color:#E2E8F0; font-weight:600; font-size:14px;">HeroSection.vue</div>
+      <div style="color:#64748B; font-size:12px; margin-top:4px;">動畫背景、CTA、<br>統計數字計數器</div>
+    </div>
+    <div class="card" style="padding:16px 18px;">
+      <div style="font-size:22px; margin-bottom:8px;">ℹ️</div>
+      <div style="color:#E2E8F0; font-weight:600; font-size:14px;">AboutSection.vue</div>
+      <div style="color:#64748B; font-size:12px; margin-top:4px;">時間軸、認證徽章、<br>浮動卡片</div>
+    </div>
+    <div class="card" style="padding:16px 18px;">
+      <div style="font-size:22px; margin-bottom:8px;">🏛️</div>
+      <div style="color:#E2E8F0; font-weight:600; font-size:14px;">PillarsSection.vue</div>
+      <div style="color:#64748B; font-size:12px; margin-top:4px;">四大支柱、SDG 徽章、<br>主題系統</div>
+    </div>
+    <div class="card" style="padding:16px 18px;">
+      <div style="font-size:22px; margin-bottom:8px;">🌱</div>
+      <div style="color:#E2E8F0; font-weight:600; font-size:14px;">CarbonCalculator.vue</div>
+      <div style="color:#64748B; font-size:12px; margin-top:4px;">碳足跡試算、<br>企業規模選擇</div>
+    </div>
+    <div class="card" style="padding:16px 18px;">
+      <div style="font-size:22px; margin-bottom:8px;">📊</div>
+      <div style="color:#E2E8F0; font-weight:600; font-size:14px;">ImpactSection.vue</div>
+      <div style="color:#64748B; font-size:12px; margin-top:4px;">數據展示、專案卡片、<br>合作夥伴 Logo</div>
+    </div>
+    <div class="card" style="padding:16px 18px;">
+      <div style="font-size:22px; margin-bottom:8px;">📰</div>
+      <div style="color:#E2E8F0; font-weight:600; font-size:14px;">NewsSection.vue</div>
+      <div style="color:#64748B; font-size:12px; margin-top:4px;">文章卡片、Modal 閱讀、<br>標籤、日期</div>
+    </div>
+    <div class="card" style="padding:16px 18px;">
+      <div style="font-size:22px; margin-bottom:8px;">📮</div>
+      <div style="color:#E2E8F0; font-weight:600; font-size:14px;">ContactSection.vue</div>
+      <div style="color:#64748B; font-size:12px; margin-top:4px;">聯絡表單、主題選擇、<br>Email 驗證</div>
+    </div>
+    <div class="card" style="padding:16px 18px;">
+      <div style="font-size:22px; margin-bottom:8px;">🔚</div>
+      <div style="color:#E2E8F0; font-weight:600; font-size:14px;">FooterSection.vue</div>
+      <div style="color:#64748B; font-size:12px; margin-top:4px;">社群連結、辦公時間、<br>聯絡資訊</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ Slide 6: 後台頁面 ═══ -->
+<div class="slide bg-slate" id="slide-6">
+  <div class="slide-num">6 / 15</div>
+  <div class="tag">🧩 03 — 元件系統</div>
+  <h2 class="text-white" style="margin-bottom:22px;">管理後台頁面 <span style="color:#64748B; font-size:20px;">pages/admin/</span></h2>
+  <div style="overflow-y:auto; max-height:calc(100vh - 220px);">
+    <table>
+      <thead>
+        <tr>
+          <th>頁面</th>
+          <th>功能</th>
+          <th>核心函數</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="badge badge-green">index.vue</span></td>
+          <td>儀表板總覽：統計卡片、最近聯絡</td>
+          <td><code style="color:#86EFAC; font-size:12px;">formatDate(), onMounted()</code></td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-blue">contacts.vue</span></td>
+          <td>聯絡單管理：搜尋、篩選、匯出 CSV</td>
+          <td><code style="color:#86EFAC; font-size:12px;">viewContact(), markReplied(), exportCsv()</code></td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-blue">members.vue</span></td>
+          <td>會員 CRUD：建立、編輯、刪除</td>
+          <td><code style="color:#86EFAC; font-size:12px;">saveMember(), deleteMember()</code></td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-purple">articles.vue</span></td>
+          <td>文章管理：編輯器、發佈切換、標籤</td>
+          <td><code style="color:#86EFAC; font-size:12px;">openEditor(), saveArticle(), deleteArticle()</code></td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-orange">accounts.vue</span></td>
+          <td>帳號管理 + 角色權限矩陣</td>
+          <td><code style="color:#86EFAC; font-size:12px;">saveUser(), deleteUser(), savePermissions()</code></td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-yellow">pillars.vue</span></td>
+          <td>支柱內容編輯：多語系、顏色、圖示</td>
+          <td><code style="color:#86EFAC; font-size:12px;">saveContent(), colorPicker()</code></td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-green">about.vue</span></td>
+          <td>關於我們：時間軸、認證編輯</td>
+          <td><code style="color:#86EFAC; font-size:12px;">saveAbout()</code></td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-blue">impact.vue</span></td>
+          <td>影響力數據編輯</td>
+          <td><code style="color:#86EFAC; font-size:12px;">saveImpact()</code></td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-purple">login.vue</span></td>
+          <td>Supabase Auth 登入 / 密碼重設</td>
+          <td><code style="color:#86EFAC; font-size:12px;">login(), resetPassword()</code></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══ Slide 7: Composables ═══ -->
+<div class="slide bg-code" id="slide-7">
+  <div class="slide-num">7 / 15</div>
+  <div class="tag">🔧 04 — Composables</div>
+  <h2 class="text-white" style="margin-bottom:22px;">可複用邏輯封裝</h2>
+  <div style="display:flex; flex-direction:column; gap:16px; max-width:1100px;">
+
+    <div class="card-green" style="position:relative; padding-left:24px;">
+      <div class="accent-line"></div>
+      <h3 style="color:#34D399; margin-bottom:10px;">useAdminPermission.ts — 角色權限控制</h3>
+      <div class="grid-2" style="gap:16px;">
+        <div class="code" style="font-size:12px;">
+<span class="kw">type</span> <span class="tp">Permission</span> = <span class="str">'edit'</span> | <span class="str">'view'</span> | <span class="str">'none'</span>
+<span class="kw">type</span> <span class="tp">Feature</span> = <span class="str">'contacts'</span> | <span class="str">'members'</span> | ...
+<span class="cm">// 8 個功能模組</span>
+
+<span class="fn">useAdminPermission</span>() → &#123;
+  currentRole: <span class="tp">Computed&lt;string&gt;</span>,
+  <span class="fn">can</span>(feature, action) → <span class="tp">boolean</span>,
+  <span class="fn">permFor</span>(feature) → <span class="tp">Permission</span>
+&#125;
+        </div>
+        <ul class="list">
+          <li>從 Supabase user metadata 讀取角色</li>
+          <li>admin → 全部 edit 權限</li>
+          <li>editor → 多數 edit，少數 view</li>
+          <li>viewer → 僅 view，帳號管理 none</li>
+          <li>can() 判斷 UI 是否顯示操作按鈕</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="grid-2" style="gap:16px;">
+      <div class="card-blue" style="position:relative; padding-left:24px;">
+        <div class="accent-line" style="background:linear-gradient(180deg,var(--ocean-blue),var(--eco-green));"></div>
+        <h4 style="color:#38BDF8; margin-bottom:8px;">useCounter.ts — 數字計數動畫</h4>
+        <div class="code" style="font-size:11.5px;">
+<span class="fn">useCounter</span>(target, duration=1500) → &#123;
+  count: <span class="tp">Ref&lt;number&gt;</span>,
+  isAnimating: <span class="tp">Ref&lt;boolean&gt;</span>,
+  <span class="fn">animate</span>(): <span class="kw">void</span>
+&#125;
+<span class="cm">// easeOut cubic 緩動函數</span>
+        </div>
+      </div>
+      <div class="card" style="position:relative; padding-left:24px;">
+        <div class="accent-line" style="background:#C084FC;"></div>
+        <h4 style="color:#C084FC; margin-bottom:8px;">useScrollReveal.ts — 滾動顯示動畫</h4>
+        <div class="code" style="font-size:11.5px;">
+<span class="fn">useScrollReveal</span>(): <span class="kw">void</span>
+<span class="cm">// IntersectionObserver</span>
+<span class="cm">// threshold: 0.1</span>
+<span class="cm">// rootMargin: '0px 0px -50px 0px'</span>
+<span class="cm">// 加入 .active class 觸發動畫</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══ Slide 8: Middleware ═══ -->
+<div class="slide bg-dark" id="slide-8">
+  <div class="slide-num">8 / 15</div>
+  <div class="tag">🔐 05 — 路由守衛</div>
+  <h2 class="text-white" style="margin-bottom:24px;">Middleware 身份驗證保護</h2>
+  <div class="grid-2" style="gap:24px; max-width:1100px; align-items:start;">
+    <div>
+      <h4 style="color:#94A3B8; margin-bottom:12px;">middleware/admin.ts 邏輯</h4>
+      <div class="code" style="font-size:12.5px; line-height:1.9;">
+<span class="kw">export default</span> defineNuxtRouteMiddleware(<span class="tp">to</span>) &#123;
+  <span class="kw">const</span> user = <span class="fn">useSupabaseUser</span>()
+
+  <span class="cm">// 已登入 → 阻止進入 login 頁</span>
+  <span class="kw">if</span> (to.path === <span class="str">'/admin/login'</span> && user.value)
+    <span class="kw">return</span> navigateTo(<span class="str">'/admin'</span>)
+
+  <span class="cm">// 未登入 → 導向 login 頁</span>
+  <span class="kw">if</span> (to.path.startsWith(<span class="str">'/admin'</span>) && !user.value)
+    <span class="kw">return</span> navigateTo(<span class="str">'/admin/login'</span>)
+&#125;
+      </div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:12px;">
+      <h4 style="color:#94A3B8; margin-bottom:4px;">路由保護流程</h4>
+      <div class="flow" style="flex-direction:column; align-items:stretch; gap:0;">
+        <div class="flow-box" style="text-align:left; margin-bottom:4px;">
+          🌐 用戶訪問 /admin/*
+        </div>
+        <div style="color:var(--eco-green); padding:2px 20px; font-size:20px;">↓</div>
+        <div class="flow-box" style="text-align:left; margin-bottom:4px;">
+          🔍 middleware/admin.ts 執行
+        </div>
+        <div style="display:flex; gap:10px; margin: 4px 0;">
+          <div style="color:var(--eco-green); padding:2px 20px; font-size:18px;">↓</div>
+          <div style="color:#FB923C; padding:2px 20px; font-size:18px;">↓</div>
+        </div>
+        <div style="display:flex; gap:10px;">
+          <div class="flow-box" style="background:rgba(16,185,129,0.15); flex:1; font-size:12px;">
+            ✅ 已登入<br>進入後台
+          </div>
+          <div class="flow-box" style="background:rgba(251,146,60,0.15); border-color:rgba(251,146,60,0.4); flex:1; font-size:12px;">
+            ❌ 未登入<br>→ /admin/login
+          </div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:8px; padding:14px 18px;">
+        <h4 style="color:#E2E8F0; margin-bottom:6px;">Admin API 保護</h4>
+        <p style="font-size:13px;">每個 /api/admin/* 端點驗證 Authorization Bearer token，使用 Supabase Admin Client 確認身份</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ Slide 9: Auth Flow ═══ -->
+<div class="slide bg-gradient" id="slide-9">
+  <div class="slide-num">9 / 15</div>
+  <div class="tag">🔐 06 — 身份驗證</div>
+  <h2 class="text-white" style="margin-bottom:24px;">Authentication & RBAC 流程</h2>
+  <div class="grid-2" style="gap:24px; max-width:1100px;">
+    <div>
+      <h4 style="color:#94A3B8; margin-bottom:12px;">登入流程</h4>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <div class="card" style="display:flex; align-items:center; gap:12px; padding:12px 16px;">
+          <div style="background:var(--eco-green); color:white; border-radius:50%; width:26px; height:26px; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; flex-shrink:0;">1</div>
+          <div style="font-size:13px; color:#E2E8F0;">送出 Email / Password</div>
+        </div>
+        <div class="card" style="display:flex; align-items:center; gap:12px; padding:12px 16px;">
+          <div style="background:var(--eco-green); color:white; border-radius:50%; width:26px; height:26px; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; flex-shrink:0;">2</div>
+          <div style="font-size:13px; color:#E2E8F0;">POST <code style="color:#86EFAC;">/auth/v1/token</code> → Supabase</div>
+        </div>
+        <div class="card" style="display:flex; align-items:center; gap:12px; padding:12px 16px;">
+          <div style="background:var(--eco-green); color:white; border-radius:50%; width:26px; height:26px; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; flex-shrink:0;">3</div>
+          <div style="font-size:13px; color:#E2E8F0;"><code style="color:#86EFAC;">setSession()</code> 儲存 JWT Token</div>
+        </div>
+        <div class="card" style="display:flex; align-items:center; gap:12px; padding:12px 16px;">
+          <div style="background:var(--eco-green); color:white; border-radius:50%; width:26px; height:26px; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; flex-shrink:0;">4</div>
+          <div style="font-size:13px; color:#E2E8F0;"><code style="color:#86EFAC;">useSupabaseUser()</code> 取得用戶資料</div>
+        </div>
+        <div class="card" style="display:flex; align-items:center; gap:12px; padding:12px 16px;">
+          <div style="background:var(--eco-green); color:white; border-radius:50%; width:26px; height:26px; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; flex-shrink:0;">5</div>
+          <div style="font-size:13px; color:#E2E8F0;">讀取 user.metadata.role → RBAC</div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <h4 style="color:#94A3B8; margin-bottom:12px;">角色權限矩陣</h4>
+      <table style="font-size:12px;">
+        <thead>
+          <tr>
+            <th>功能模組</th>
+            <th style="color:#FDE68A;">admin</th>
+            <th style="color:#86EFAC;">editor</th>
+            <th style="color:#93C5FD;">viewer</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>聯絡單管理</td><td style="color:#4ADE80;">edit</td><td style="color:#4ADE80;">edit</td><td style="color:#60A5FA;">view</td></tr>
+          <tr><td>會員管理</td><td style="color:#4ADE80;">edit</td><td style="color:#60A5FA;">view</td><td style="color:#60A5FA;">view</td></tr>
+          <tr><td>文章管理</td><td style="color:#4ADE80;">edit</td><td style="color:#4ADE80;">edit</td><td style="color:#60A5FA;">view</td></tr>
+          <tr><td>支柱設定</td><td style="color:#4ADE80;">edit</td><td style="color:#4ADE80;">edit</td><td style="color:#60A5FA;">view</td></tr>
+          <tr><td>帳號管理</td><td style="color:#4ADE80;">edit</td><td style="color:#F87171;">none</td><td style="color:#F87171;">none</td></tr>
+          <tr><td>系統設定</td><td style="color:#4ADE80;">edit</td><td style="color:#60A5FA;">view</td><td style="color:#F87171;">none</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ Slide 10: 公開 API ═══ -->
+<div class="slide bg-dark" id="slide-10">
+  <div class="slide-num">10 / 15</div>
+  <div class="tag">🌐 05 — API 設計</div>
+  <h2 class="text-white" style="margin-bottom:18px;">公開 API 端點 <span style="color:#64748B; font-size:18px;">server/api/</span></h2>
+  <div class="grid-2" style="gap:16px; max-width:1100px; align-items:start;">
+    <div>
+      <h4 style="color:#94A3B8; margin-bottom:10px;">Public Endpoints (無需驗證)</h4>
+      <table style="font-size:12px;">
+        <thead><tr><th>Method</th><th>路徑</th><th>用途</th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge badge-blue" style="font-size:10px;">GET</span></td><td>/api/about-content</td><td>關於頁內容</td></tr>
+          <tr><td><span class="badge badge-blue" style="font-size:10px;">GET</span></td><td>/api/action-content</td><td>行動方案</td></tr>
+          <tr><td><span class="badge badge-blue" style="font-size:10px;">GET</span></td><td>/api/articles</td><td>已發佈文章 (最多9)</td></tr>
+          <tr><td><span class="badge badge-blue" style="font-size:10px;">GET</span></td><td>/api/pillars-content</td><td>四大支柱</td></tr>
+          <tr><td><span class="badge badge-blue" style="font-size:10px;">GET</span></td><td>/api/impact-content</td><td>影響力數據</td></tr>
+          <tr><td><span class="badge badge-blue" style="font-size:10px;">GET</span></td><td>/api/sdg-settings</td><td>SDG 設定</td></tr>
+          <tr><td><span class="badge badge-green" style="font-size:10px;">POST</span></td><td>/api/contact</td><td>送出聯絡表單</td></tr>
+          <tr><td><span class="badge badge-green" style="font-size:10px;">POST</span></td><td>/api/join</td><td>申請加入會員</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <h4 style="color:#94A3B8; margin-bottom:10px;">回傳格式範例</h4>
+      <div class="code" style="font-size:12px; line-height:1.8;">
+<span class="cm">// GET /api/pillars-content</span>
+&#123;
+  <span class="str">"zh-TW"</span>: &#123;
+    title: <span class="str">"四大支柱"</span>,
+    items: [ &#123; icon, name, desc &#125; ]
+  &#125;,
+  <span class="str">"en"</span>: &#123; ... &#125;,
+  <span class="str">"ja"</span>: &#123; ... &#125;
+&#125;
+
+<span class="cm">// POST /api/contact → 成功</span>
+&#123; success: <span class="kw">true</span>, message: <span class="str">"已收到"</span> &#125;
+
+<span class="cm">// POST /api/contact → 失敗</span>
+&#123; success: <span class="kw">false</span>, message: <span class="str">"錯誤訊息"</span> &#125;
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ Slide 11: 管理 API ═══ -->
+<div class="slide bg-slate" id="slide-11">
+  <div class="slide-num">11 / 15</div>
+  <div class="tag">🌐 05 — API 設計</div>
+  <h2 class="text-white" style="margin-bottom:18px;">管理 API 端點 <span style="color:#64748B; font-size:18px;">server/api/admin/</span></h2>
+  <div class="grid-2" style="gap:16px; max-width:1100px;">
+    <div>
+      <h4 style="color:#94A3B8; margin-bottom:10px;">Admin Endpoints (需 Bearer Token)</h4>
+      <table style="font-size:12px;">
+        <thead><tr><th>Method</th><th>路徑</th><th>功能</th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge badge-blue" style="font-size:10px;">GET</span></td><td>/api/admin/stats</td><td>儀表板統計</td></tr>
+          <tr><td><span class="badge badge-blue" style="font-size:10px;">GET</span></td><td>/api/admin/contacts</td><td>聯絡單列表</td></tr>
+          <tr><td><span class="badge badge-blue" style="font-size:10px;">GET</span></td><td>/api/admin/members</td><td>會員列表</td></tr>
+          <tr><td><span class="badge badge-blue" style="font-size:10px;">GET</span></td><td>/api/admin/articles-list</td><td>文章列表(全)</td></tr>
+          <tr><td><span class="badge badge-green" style="font-size:10px;">POST</span></td><td>/api/admin/articles</td><td>建立文章</td></tr>
+          <tr><td><span class="badge badge-yellow" style="font-size:10px;">PUT</span></td><td>/api/admin/articles/:id</td><td>更新文章</td></tr>
+          <tr><td><span class="badge badge-orange" style="font-size:10px; background:rgba(239,68,68,0.2); color:#F87171; border-color:rgba(239,68,68,0.3);">DEL</span></td><td>/api/admin/articles/:id</td><td>刪除文章</td></tr>
+          <tr><td><span class="badge badge-blue" style="font-size:10px;">GET</span></td><td>/api/admin/users-list</td><td>帳號列表</td></tr>
+          <tr><td><span class="badge badge-green" style="font-size:10px;">POST</span></td><td>/api/admin/users</td><td>建立帳號</td></tr>
+          <tr><td><span class="badge badge-yellow" style="font-size:10px;">PUT</span></td><td>/api/admin/users/:id</td><td>更新帳號</td></tr>
+          <tr><td><span class="badge badge-yellow" style="font-size:10px;">PUT</span></td><td>/api/admin/role-permissions</td><td>儲存權限設定</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:12px;">
+      <div class="card-green" style="padding:14px 18px;">
+        <h4 style="color:#34D399; margin-bottom:8px;">server/utils/supabase.ts</h4>
+        <div class="code" style="font-size:12px;">
+<span class="fn">getSupabaseAdmin</span>() → <span class="tp">SupabaseClient</span>
+<span class="cm">// 使用 SUPABASE_SERVICE_KEY</span>
+<span class="cm">// 繞過 RLS 進行管理操作</span>
+        </div>
+      </div>
+      <div class="card" style="padding:14px 18px;">
+        <h4 style="color:#E2E8F0; margin-bottom:8px;">useFetch 資料取得模式</h4>
+        <div class="code" style="font-size:12px;">
+<span class="kw">const</span> &#123; data &#125; = <span class="kw">await</span> <span class="fn">useFetch</span>(
+  <span class="str">'/api/articles'</span>,
+  &#123; default: () => [] &#125;
+)
+<span class="cm">// 自動 SSR + 客戶端 hydration</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ Slide 12: 資料模型 ═══ -->
+<div class="slide bg-code" id="slide-12">
+  <div class="slide-num">12 / 15</div>
+  <div class="tag">💾 07 — 資料模型</div>
+  <h2 class="text-white" style="margin-bottom:22px;">Supabase 資料庫表格</h2>
+  <div class="grid-2" style="gap:16px; max-width:1100px;">
+    <div style="display:flex; flex-direction:column; gap:14px;">
+      <div class="card" style="padding:16px 20px;">
+        <h4 style="color:#34D399; margin-bottom:8px;">📋 contacts</h4>
+        <div style="font-size:12px; color:#CBD5E1; line-height:2;">
+          <span class="badge badge-orange" style="font-size:10px;">PK</span> id: uuid<br>
+          name, email, org_type: text<br>
+          topic, message: text<br>
+          status: <span style="color:#FDE68A;">'pending' | 'replied'</span><br>
+          created_at: timestamptz
+        </div>
+      </div>
+      <div class="card" style="padding:16px 20px;">
+        <h4 style="color:#38BDF8; margin-bottom:8px;">👥 members</h4>
+        <div style="font-size:12px; color:#CBD5E1; line-height:2;">
+          <span class="badge badge-orange" style="font-size:10px;">PK</span> id: uuid<br>
+          name, email, phone: text<br>
+          member_type: <span style="color:#FDE68A;">'企業' | '個人' | '政府'</span><br>
+          status: text<br>
+          created_at: timestamptz
+        </div>
+      </div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:14px;">
+      <div class="card" style="padding:16px 20px;">
+        <h4 style="color:#C084FC; margin-bottom:8px;">📰 articles</h4>
+        <div style="font-size:12px; color:#CBD5E1; line-height:2;">
+          <span class="badge badge-orange" style="font-size:10px;">PK</span> id: uuid<br>
+          title, excerpt, content: text<br>
+          cover_url: text<br>
+          tags: text[]<br>
+          published: boolean<br>
+          created_at: timestamptz
+        </div>
+      </div>
+      <div class="card" style="padding:16px 20px;">
+        <h4 style="color:#FB923C; margin-bottom:8px;">⚙️ site_settings</h4>
+        <div style="font-size:12px; color:#CBD5E1; line-height:2;">
+          key: text <span style="color:#64748B;">(唯一鍵)</span><br>
+          value: <span style="color:#FDE68A;">jsonb</span><br>
+          <span style="color:#64748B;">例如：</span><br>
+          key=<span style="color:#86EFAC;">'role_permissions'</span><br>
+          key=<span style="color:#86EFAC;">'pillars_content'</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ Slide 13: i18n ═══ -->
+<div class="slide bg-dark" id="slide-13">
+  <div class="slide-num">13 / 15</div>
+  <div class="tag">🌏 08 — 多語系</div>
+  <h2 class="text-white" style="margin-bottom:22px;">i18n 三語系架構</h2>
+  <div class="grid-2" style="gap:24px; max-width:1100px; align-items:start;">
+    <div>
+      <h4 style="color:#94A3B8; margin-bottom:12px;">支援語言 + 設定</h4>
+      <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:16px;">
+        <div class="card-green" style="display:flex; align-items:center; gap:14px; padding:12px 16px;">
+          <div style="font-size:24px;">🇹🇼</div>
+          <div>
+            <div style="color:#E2E8F0; font-weight:600; font-size:14px;">zh-TW 繁體中文</div>
+            <div class="badge badge-green" style="font-size:10px; margin-top:4px;">預設語言</div>
+          </div>
+        </div>
+        <div class="card" style="display:flex; align-items:center; gap:14px; padding:12px 16px;">
+          <div style="font-size:24px;">🇺🇸</div>
+          <div>
+            <div style="color:#E2E8F0; font-weight:600; font-size:14px;">en 英文</div>
+          </div>
+        </div>
+        <div class="card" style="display:flex; align-items:center; gap:14px; padding:12px 16px;">
+          <div style="font-size:24px;">🇯🇵</div>
+          <div>
+            <div style="color:#E2E8F0; font-weight:600; font-size:14px;">ja 日文</div>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="padding:14px 18px;">
+        <h4 style="color:#E2E8F0; margin-bottom:6px;">策略設定</h4>
+        <p style="font-size:12px;">strategy: <span style="color:#86EFAC;">'no_prefix'</span> — URL 不含語系前綴<br>
+        Cookie: <span style="color:#86EFAC;">rra_locale</span> — 記憶用戶語言偏好<br>
+        Lazy loading — 按需載入翻譯檔</p>
+      </div>
+    </div>
+    <div>
+      <h4 style="color:#94A3B8; margin-bottom:12px;">翻譯命名空間</h4>
+      <div class="grid-2" style="gap:8px;">
+        <div class="pill">🔗 nav.*</div>
+        <div class="pill">🎯 hero.*</div>
+        <div class="pill">ℹ️ about.*</div>
+        <div class="pill">🏛️ pillars.*</div>
+        <div class="pill">🌱 carbon.*</div>
+        <div class="pill">📰 news.*</div>
+        <div class="pill">📊 impact.*</div>
+        <div class="pill">⚡ action.*</div>
+        <div class="pill">📮 contact.*</div>
+        <div class="pill">🔚 footer.*</div>
+      </div>
+      <div class="code" style="font-size:12px; margin-top:14px; line-height:1.9;">
+<span class="kw">const</span> &#123; t, tm, locale, setLocale &#125; = <span class="fn">useI18n</span>()
+
+<span class="fn">t</span>(<span class="str">'nav.home'</span>)      <span class="cm">// 單一字串</span>
+<span class="fn">tm</span>(<span class="str">'contact.topics'</span>) <span class="cm">// 陣列</span>
+<span class="fn">setLocale</span>(<span class="str">'en'</span>)  <span class="cm">// 切換語系</span>
+locale.value       <span class="cm">// 當前語系</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ Slide 14: 狀態管理 + 部署 ═══ -->
+<div class="slide bg-gradient" id="slide-14">
+  <div class="slide-num">14 / 15</div>
+  <div class="tag">⚙️ 架構設計</div>
+  <h2 class="text-white" style="margin-bottom:22px;">狀態管理 & 部署架構</h2>
+  <div class="grid-2" style="gap:20px; max-width:1100px; align-items:start;">
+    <div>
+      <h4 style="color:#94A3B8; margin-bottom:12px;">狀態管理模式（無 Pinia）</h4>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <div class="card" style="padding:12px 16px;">
+          <div style="color:#34D399; font-weight:600; font-size:13px; margin-bottom:4px;">元件狀態</div>
+          <div class="code" style="font-size:11.5px; padding:8px 12px;"><span class="fn">ref</span>(), <span class="fn">reactive</span>(), <span class="fn">computed</span>()</div>
+        </div>
+        <div class="card" style="padding:12px 16px;">
+          <div style="color:#38BDF8; font-weight:600; font-size:13px; margin-bottom:4px;">伺服器資料</div>
+          <div class="code" style="font-size:11.5px; padding:8px 12px;"><span class="fn">useFetch</span>(), <span class="fn">useAsyncData</span>()</div>
+        </div>
+        <div class="card" style="padding:12px 16px;">
+          <div style="color:#C084FC; font-weight:600; font-size:13px; margin-bottom:4px;">用戶狀態</div>
+          <div class="code" style="font-size:11.5px; padding:8px 12px;"><span class="fn">useSupabaseUser</span>()</div>
+        </div>
+        <div class="card" style="padding:12px 16px;">
+          <div style="color:#FB923C; font-weight:600; font-size:13px; margin-bottom:4px;">URL 狀態</div>
+          <div class="code" style="font-size:11.5px; padding:8px 12px;">Query params for pagination & filters</div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <h4 style="color:#94A3B8; margin-bottom:12px;">部署架構</h4>
+      <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:14px;">
+        <div class="flow" style="justify-content:center; gap:4px;">
+          <div class="flow-box" style="font-size:13px;">Git Push</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-box" style="font-size:13px;">Vercel CI/CD</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-box" style="font-size:13px;">Production</div>
+        </div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <div class="card-green" style="padding:12px 16px;">
+          <h4 style="color:#34D399; margin-bottom:4px;">Vercel (Nuxt preset)</h4>
+          <p style="font-size:12px;">nitro preset: vercel，輸出至 .output/public</p>
+        </div>
+        <div class="card-blue" style="padding:12px 16px;">
+          <h4 style="color:#38BDF8; margin-bottom:4px;">Supabase Cloud</h4>
+          <p style="font-size:12px;">PostgreSQL + Auth + Row Level Security</p>
+        </div>
+        <div class="card" style="padding:12px 16px;">
+          <h4 style="color:#E2E8F0; margin-bottom:4px;">自訂 CSS 設計系統</h4>
+          <div class="badges" style="margin-top:6px;">
+            <span style="font-size:11px; color:#34D399;">.glass-effect</span>
+            <span style="font-size:11px; color:#38BDF8;">.text-gradient</span>
+            <span style="font-size:11px; color:#C084FC;">.card-hover</span>
+            <span style="font-size:11px; color:#FB923C;">.scroll-reveal</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ Slide 15: 總結 ═══ -->
+<div class="slide bg-hero" id="slide-15">
+  <div class="slide-num">15 / 15</div>
+  <div class="tag">✅ 總結</div>
+  <h2 class="text-white" style="margin-bottom:24px;">架構設計重點回顧</h2>
+  <div class="grid-2" style="gap:16px; max-width:1100px;">
+    <div style="display:flex; flex-direction:column; gap:12px;">
+      <div class="card" style="position:relative; padding-left:22px;">
+        <div class="accent-line"></div>
+        <h4 style="color:#34D399; margin-bottom:6px;">🏗️ Nuxt 3 全端一體</h4>
+        <p style="font-size:13px;">前台頁面、管理後台、API 端點全在同一個 Nuxt 專案，共用型別與工具函數</p>
+      </div>
+      <div class="card" style="position:relative; padding-left:22px;">
+        <div class="accent-line" style="background:linear-gradient(180deg,var(--ocean-blue),var(--eco-green));"></div>
+        <h4 style="color:#38BDF8; margin-bottom:6px;">🔐 Supabase Auth + RBAC</h4>
+        <p style="font-size:13px;">JWT token 驗證，user metadata 存角色，動態權限矩陣存 site_settings JSONB</p>
+      </div>
+      <div class="card" style="position:relative; padding-left:22px;">
+        <div class="accent-line" style="background:#C084FC;"></div>
+        <h4 style="color:#C084FC; margin-bottom:6px;">🧩 Composable 複用模式</h4>
+        <p style="font-size:13px;">邏輯封裝在 composables/，跨元件共用，不依賴 Pinia 即可管理複雜狀態</p>
+      </div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:12px;">
+      <div class="card" style="position:relative; padding-left:22px;">
+        <div class="accent-line" style="background:#FB923C;"></div>
+        <h4 style="color:#FB923C; margin-bottom:6px;">🌏 三語系 CMS 架構</h4>
+        <p style="font-size:13px;">i18n 翻譯 + 內容管理雙軌並行，靜態文字用 JSON，動態內容存 Supabase</p>
+      </div>
+      <div class="card" style="position:relative; padding-left:22px;">
+        <div class="accent-line" style="background:#FDE047;"></div>
+        <h4 style="color:#FDE047; margin-bottom:6px;">🌐 RESTful API 分層</h4>
+        <p style="font-size:13px;">Public / Admin 兩層 API，Admin 端點全部需 Bearer Token，Supabase Admin Client 執行特權操作</p>
+      </div>
+      <div class="card" style="position:relative; padding-left:22px;">
+        <div class="accent-line" style="background:linear-gradient(180deg,var(--eco-green),#34D399);"></div>
+        <h4 style="color:#34D399; margin-bottom:6px;">📊 統計資料</h4>
+        <p style="font-size:13px;">15 個 API 端點 &bull; 10 個前台元件 &bull; 11 個後台頁面 &bull; 3 個 Composables &bull; 3 種語言</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Navigation -->
+<div class="nav">
+  <button onclick="prevSlide()">◀</button>
+  <div class="dots" id="dots"></div>
+  <span class="counter" id="counter">1 / 15</span>
+  <button onclick="nextSlide()">▶</button>
+</div>
+
+<script>
+  const TOTAL = 15;
+  let current = 1;
+
+  // Build dots
+  const dotsEl = document.getElementById('dots');
+  for (let i = 1; i <= TOTAL; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 1 ? ' active' : '');
+    d.onclick = () => goTo(i);
+    dotsEl.appendChild(d);
+  }
+
+  function goTo(n) {
+    document.getElementById('slide-' + current).classList.remove('active');
+    dotsEl.children[current - 1].classList.remove('active');
+    current = Math.max(1, Math.min(TOTAL, n));
+    document.getElementById('slide-' + current).classList.add('active');
+    dotsEl.children[current - 1].classList.add('active');
+    document.getElementById('counter').textContent = current + ' / ' + TOTAL;
+  }
+
+  function nextSlide() { goTo(current + 1); }
+  function prevSlide() { goTo(current - 1); }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+    if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')                     { e.preventDefault(); prevSlide(); }
+  });
+</script>
+</body>
+</html>

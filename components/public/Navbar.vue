@@ -26,6 +26,16 @@
             class="bg-eco-green text-white px-5 py-2 rounded-full hover:bg-eco-dark transition-all transform hover:scale-105 text-sm font-medium">
             {{ t('nav.join') }}
           </a>
+          <!-- Theme Toggle -->
+          <button
+            class="glass-effect text-white p-2 rounded-full hover:bg-white/20 transition-all"
+            :title="isDark ? '切換淺色模式' : '切換深色模式'"
+            @click="toggleTheme"
+          >
+            <Sun v-if="isDark" class="w-4 h-4" />
+            <Moon v-else class="w-4 h-4" />
+          </button>
+
           <!-- Language Switcher -->
           <div class="relative" ref="langDropdown">
             <button
@@ -63,6 +73,11 @@
 
         <!-- Mobile Toggle -->
         <div class="md:hidden flex items-center gap-3">
+          <!-- Mobile Theme Toggle -->
+          <button class="glass-effect text-white p-2 rounded-lg" @click="toggleTheme">
+            <Sun v-if="isDark" class="w-4 h-4" />
+            <Moon v-else class="w-4 h-4" />
+          </button>
           <!-- Mobile Language -->
           <div class="relative">
             <button class="glass-effect text-white p-2 rounded-lg" @click="mobileLangOpen = !mobileLangOpen">
@@ -109,9 +124,10 @@
 </template>
 
 <script setup lang="ts">
-import { Recycle, Menu, X, Globe, ChevronDown, Check } from 'lucide-vue-next'
+import { Recycle, Menu, X, Globe, ChevronDown, Check, Sun, Moon } from 'lucide-vue-next'
 
 const { t, locale, locales, setLocale } = useI18n()
+const { isDark, toggle: toggleTheme } = useTheme()
 
 const scrolled = ref(false)
 const mobileOpen = ref(false)

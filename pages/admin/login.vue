@@ -166,6 +166,15 @@ async function handleLogin() {
       refresh_token: data.refresh_token,
     })
 
+    // Record login event
+    try {
+      const logData = await $fetch<{ id: string }>('/api/admin/login-log', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${data.access_token}` },
+      })
+      localStorage.setItem('rra_login_log_id', logData.id)
+    } catch {}
+
     router.push('/admin')
   } catch (e) {
     console.error('Login error:', e)
